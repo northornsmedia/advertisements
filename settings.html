@@ -6,6 +6,7 @@
   <title>Settings | WIPA Ads</title>
   <meta name="description" content="Manage your WIPA Ads advertiser account and verification.">
   <script src="assets/supabase-config.js?v=20261215_aws_v1"></script>
+  <script src="assets/countries.js?v=20261215_v1"></script>
   <style>
     :root {
       --shell-bg: #1c1d21;
@@ -255,6 +256,136 @@
     .feedback-inline.ok { color: #059669; }
     .feedback-inline.err { color: #dc2626; }
 
+    /* Country picker inside Verification */
+    .country-select-wrap {
+      position: relative;
+    }
+
+    .country-select-btn {
+      width: 100%;
+      border: none;
+      border-bottom: 1.5px solid var(--line);
+      background: transparent;
+      padding: 8px 0 9px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text);
+      font-family: var(--font-sans);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .country-select-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .country-flag {
+      width: 20px;
+      height: 14px;
+      object-fit: cover;
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+
+    .country-dropdown {
+      display: none;
+      position: absolute;
+      left: 0;
+      top: calc(100% + 6px);
+      width: 100%;
+      max-height: 230px;
+      background: #ffffff;
+      border-radius: 14px;
+      box-shadow: 0 18px 40px -10px rgba(0, 0, 0, 0.16);
+      z-index: 60;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .country-dropdown.open {
+      display: flex;
+    }
+
+    .country-search-wrap {
+      padding: 8px 10px;
+      background: #f4f4f5;
+    }
+
+    .country-search-input {
+      width: 100%;
+      border: none;
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 12.5px;
+      font-family: var(--font-sans);
+      color: var(--text);
+      background: #ffffff;
+      outline: none;
+    }
+
+    .country-list {
+      overflow-y: auto;
+      max-height: 180px;
+      padding: 4px;
+    }
+
+    .country-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
+      border: none;
+      background: transparent;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      color: var(--text);
+      text-align: left;
+    }
+
+    .country-item:hover,
+    .country-item.selected {
+      background: #f4f4f5;
+    }
+
+    .file-upload-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1.5px solid var(--line);
+      padding: 8px 0 9px;
+    }
+
+    .file-upload-label {
+      font-size: 13px;
+      color: var(--text-muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .file-pick-btn {
+      border: none;
+      background: #1c1d21;
+      color: #ffffff;
+      font-family: var(--font-sans);
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 9999px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
     @media (max-width: 900px) {
       .settings-grid {
         grid-template-columns: 1fr;
@@ -374,7 +505,7 @@
       <!-- Account Verification -->
       <form class="panel-card verify-card" id="verify" onsubmit="submitVerification(event)">
         <h2 class="panel-title">Account Verification</h2>
-        <p class="panel-sub">Verify your advertiser account to unlock instant in-feed ad delivery across WIPA.</p>
+        <p class="panel-sub">Submit your details and company proof (or business registration number) for Admin approval.</p>
 
         <div class="status-inline unverified" id="verify-status-label">
           <span>&#9679;</span>
@@ -382,16 +513,62 @@
         </div>
 
         <div class="field-group">
-          <label class="field-label" for="ver-website">Company / Firm Website</label>
-          <input type="url" id="ver-website" class="field-input" placeholder="https://yourfirm.com" required>
+          <label class="field-label">Country</label>
+          <div class="country-select-wrap" id="ver-country-wrap">
+            <button type="button" class="country-select-btn" id="ver-country-btn" onclick="toggleVerCountryDropdown(event)">
+              <span class="country-select-left">
+                <img id="ver-country-flag" class="country-flag" src="https://flagcdn.com/w40/gb.png" alt="GB">
+                <span id="ver-country-name">United Kingdom</span>
+              </span>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="6 9 12 15 18 9"></polyline>
+              </svg>
+            </button>
+
+            <div class="country-dropdown" id="ver-country-dropdown">
+              <div class="country-search-wrap">
+                <input type="text" id="ver-country-search" class="country-search-input" placeholder="Search country..." oninput="renderVerCountries(this.value)" autocomplete="off">
+              </div>
+              <div class="country-list" id="ver-country-list"></div>
+            </div>
+          </div>
         </div>
 
         <div class="field-group">
-          <label class="field-label" for="ver-reg">Business / Bar Registration ID</label>
-          <input type="text" id="ver-reg" class="field-input" placeholder="e.g. UK-982341 or Bar ID" required>
+          <label class="field-label" for="ver-person-name">Your Name</label>
+          <input type="text" id="ver-person-name" class="field-input" placeholder="Sarah Jenkins" required>
         </div>
 
-        <button type="submit" class="btn-dark-pill" id="btn-verify-account">Verify Your Account</button>
+        <div class="field-group">
+          <label class="field-label" for="ver-position">Your Position</label>
+          <input type="text" id="ver-position" class="field-input" placeholder="e.g. Managing Partner, IP Counsel, CMO" required>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="ver-company-name">Company Name</label>
+          <input type="text" id="ver-company-name" class="field-input" placeholder="Sterling & Partners IP" required>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="ver-file">Company Proof Attachment (Image, PDF, or DOC)</label>
+          <div class="file-upload-row">
+            <span class="file-upload-label" id="ver-file-label">No file selected (Certificate / Letterhead / ID)</span>
+            <input type="file" id="ver-file" accept="image/*,.pdf,.doc,.docx" style="display: none;" onchange="handleProofFile(this)">
+            <button type="button" class="file-pick-btn" onclick="document.getElementById('ver-file').click()">Upload File</button>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="ver-reg" id="ver-reg-label">If Proof Not Available: Companies House Number (CRN)</label>
+          <input type="text" id="ver-reg" class="field-input" placeholder="e.g. 09481234">
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="ver-website">Company Website (Optional)</label>
+          <input type="url" id="ver-website" class="field-input" placeholder="https://yourfirm.com">
+        </div>
+
+        <button type="submit" class="btn-dark-pill" id="btn-verify-account">Submit for Verification</button>
         <div class="feedback-inline" id="verify-feedback"></div>
       </form>
     </section>
@@ -404,6 +581,103 @@
     }
 
     const userEmail = (auth.email || '').trim().toLowerCase();
+    let selectedVerCountry = { code: 'GB', name: 'United Kingdom' };
+    let proofDataUrl = '';
+    let proofFileName = '';
+
+    const COUNTRY_REG_HINTS = {
+      GB: { label: 'Companies House Number (CRN)', placeholder: 'e.g. 09481234' },
+      US: { label: 'EIN / Federal Tax ID', placeholder: 'e.g. 12-3456789' },
+      IN: { label: 'CIN / GSTIN / LLPIN', placeholder: 'e.g. U72900DL2020PTC123456' },
+      SG: { label: 'UEN (Unique Entity Number)', placeholder: 'e.g. 201912345K' },
+      DE: { label: 'Handelsregister (HRB / HRA)', placeholder: 'e.g. HRB 123456' },
+      FR: { label: 'SIREN / SIRET Number', placeholder: 'e.g. 123 456 789' },
+      AE: { label: 'Trade License Number', placeholder: 'e.g. CN-1234567' },
+      CA: { label: 'Business Number (BN)', placeholder: 'e.g. 123456789RC0001' },
+      AU: { label: 'ABN / ACN', placeholder: 'e.g. 51 824 753 556' },
+      CH: { label: 'UID / Handelsregister', placeholder: 'e.g. CHE-123.456.789' },
+      NL: { label: 'KVK Number', placeholder: 'e.g. 12345678' },
+      JP: { label: 'Corporate Number (Hojin Bango)', placeholder: 'e.g. 1234567890123' },
+    };
+
+    function updateRegHint(isoCode) {
+      const hint = COUNTRY_REG_HINTS[isoCode] || { label: 'Business Registration Number', placeholder: 'Enter official business / tax ID' };
+      document.getElementById('ver-reg-label').textContent = `If Proof Not Available: ${hint.label}`;
+      document.getElementById('ver-reg').placeholder = hint.placeholder;
+    }
+
+    function renderVerCountries(query = '') {
+      const listEl = document.getElementById('ver-country-list');
+      if (!listEl || !Array.isArray(window.WIPA_COUNTRIES)) return;
+      const q = query.trim().toLowerCase();
+      const filtered = q
+        ? window.WIPA_COUNTRIES.filter(c => c.name.toLowerCase().includes(q) || c.code.toLowerCase().includes(q))
+        : window.WIPA_COUNTRIES;
+      listEl.innerHTML = filtered.map(c => `
+        <button type="button" class="country-item ${c.code === selectedVerCountry.code ? 'selected' : ''}" onclick="selectVerCountry('${c.code}')">
+          <img class="country-flag" src="https://flagcdn.com/w40/${c.code.toLowerCase()}.png" alt="${c.code}" loading="lazy">
+          <span>${c.name}</span>
+        </button>
+      `).join('');
+    }
+
+    function selectVerCountry(code) {
+      const match = (window.WIPA_COUNTRIES || []).find(c => c.code === code);
+      if (!match) return;
+      selectedVerCountry = match;
+      document.getElementById('ver-country-flag').src = `https://flagcdn.com/w40/${match.code.toLowerCase()}.png`;
+      document.getElementById('ver-country-name').textContent = match.name;
+      updateRegHint(match.code);
+      document.getElementById('ver-country-dropdown').classList.remove('open');
+    }
+
+    function toggleVerCountryDropdown(e) {
+      e.stopPropagation();
+      const dd = document.getElementById('ver-country-dropdown');
+      const isOpen = dd.classList.contains('open');
+      if (isOpen) {
+        dd.classList.remove('open');
+      } else {
+        dd.classList.add('open');
+        renderVerCountries('');
+        const search = document.getElementById('ver-country-search');
+        search.value = '';
+        setTimeout(() => search.focus(), 10);
+      }
+    }
+
+    document.addEventListener('click', (e) => {
+      const wrap = document.getElementById('ver-country-wrap');
+      if (wrap && !wrap.contains(e.target)) {
+        document.getElementById('ver-country-dropdown').classList.remove('open');
+      }
+    });
+
+    function handleProofFile(input) {
+      const file = input.files && input.files[0];
+      const label = document.getElementById('ver-file-label');
+      const fb = document.getElementById('verify-feedback');
+      fb.textContent = '';
+      if (!file) {
+        proofDataUrl = '';
+        proofFileName = '';
+        label.textContent = 'No file selected (Certificate / Letterhead / ID)';
+        return;
+      }
+      if (file.size > 3.5 * 1024 * 1024) {
+        fb.className = 'feedback-inline err';
+        fb.textContent = 'File must be under 3.5 MB.';
+        input.value = '';
+        return;
+      }
+      proofFileName = file.name;
+      label.textContent = file.name;
+      const reader = new FileReader();
+      reader.onload = () => {
+        proofDataUrl = String(reader.result || '');
+      };
+      reader.readAsDataURL(file);
+    }
 
     function signOutUser() {
       clearWipaAuth();
@@ -422,20 +696,28 @@
         btn.disabled = true;
       } else if (verificationStatus === 'pending') {
         label.className = 'status-inline pending';
-        text.textContent = 'Verification Under Review';
+        text.textContent = 'Verification Requested (Pending Admin Approval)';
         btn.textContent = 'Update Verification Details';
+        btn.disabled = false;
+      } else if (verificationStatus === 'rejected') {
+        label.className = 'status-inline unverified';
+        text.textContent = 'Verification Rejected — Please Re-submit';
+        btn.textContent = 'Re-submit Verification';
         btn.disabled = false;
       } else {
         label.className = 'status-inline unverified';
         text.textContent = 'Unverified Account';
-        btn.textContent = 'Verify Your Account';
+        btn.textContent = 'Submit for Verification';
         btn.disabled = false;
       }
     }
 
     async function loadProfile() {
       document.getElementById('set-company-name').value = auth.name || '';
+      document.getElementById('ver-company-name').value = auth.name || '';
       document.getElementById('set-email').value = userEmail;
+      renderVerCountries('');
+      updateRegHint(selectedVerCountry.code);
       if (!userEmail) return;
 
       try {
@@ -451,8 +733,20 @@
           document.getElementById('set-company-name').value = p.companyName || auth.name;
           document.getElementById('set-email').value = p.email || userEmail;
           document.getElementById('set-phone').value = p.phone || '';
+          document.getElementById('ver-person-name').value = p.personName || '';
+          document.getElementById('ver-position').value = p.position || '';
+          document.getElementById('ver-company-name').value = p.companyName || auth.name;
           document.getElementById('ver-website').value = p.websiteUrl || '';
           document.getElementById('ver-reg').value = p.registrationNumber || '';
+          if (p.verificationDocName) {
+            document.getElementById('ver-file-label').textContent = `Uploaded: ${p.verificationDocName}`;
+          }
+          if (p.verificationCountry) {
+            const match = (window.WIPA_COUNTRIES || []).find(c => c.name === p.verificationCountry || c.code === p.countryIso);
+            if (match) selectVerCountry(match.code);
+          } else if (p.countryIso) {
+            selectVerCountry(p.countryIso);
+          }
           applyVerificationUI(p.accountVerified, p.verificationStatus);
         }
       } catch (e) {}
@@ -504,8 +798,17 @@
       const fb = document.getElementById('verify-feedback');
       fb.textContent = '';
 
+      const personName = document.getElementById('ver-person-name').value.trim();
+      const position = document.getElementById('ver-position').value.trim();
+      const companyName = document.getElementById('ver-company-name').value.trim();
       const websiteUrl = document.getElementById('ver-website').value.trim();
       const registrationNumber = document.getElementById('ver-reg').value.trim();
+
+      if (!proofDataUrl && !registrationNumber) {
+        fb.className = 'feedback-inline err';
+        fb.textContent = 'Please upload company proof OR enter your business registration number.';
+        return;
+      }
 
       btn.disabled = true;
       btn.textContent = 'Submitting...';
@@ -517,8 +820,14 @@
           body: JSON.stringify({
             action: 'submit-verification',
             email: userEmail,
+            country: selectedVerCountry.name,
+            personName,
+            position,
+            companyName,
             websiteUrl,
-            registrationNumber
+            registrationNumber,
+            attachmentDataUrl: proofDataUrl,
+            attachmentName: proofFileName
           })
         });
         const data = await res.json().catch(() => ({}));
@@ -526,7 +835,7 @@
 
         applyVerificationUI(data.accountVerified, data.verificationStatus);
         fb.className = 'feedback-inline ok';
-        fb.textContent = 'Verification submitted for review.';
+        fb.textContent = 'Verification request sent to Admin for approval.';
       } catch (err) {
         fb.className = 'feedback-inline err';
         fb.textContent = err.message || 'Submission failed.';

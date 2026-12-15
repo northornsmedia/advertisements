@@ -74,7 +74,7 @@ function verifyPassword(password, storedHash) {
 
 async function findAdvertiserByEmail(email) {
   const res = await fetch(
-    `${SUPABASE_URL}/rest/v1/advertiser_accounts?email=eq.${encodeURIComponent(email)}&select=id,email,person_name,company_name,phone,country_code,country_iso,password_hash,account_verified,verification_status,website_url,registration_number,created_at`,
+    `${SUPABASE_URL}/rest/v1/advertiser_accounts?email=eq.${encodeURIComponent(email)}&select=id,email,person_name,company_name,position,phone,country_code,country_iso,password_hash,account_verified,verification_status,verification_country,website_url,registration_number,verification_doc_url,verification_doc_name,verification_submitted_at,created_at`,
     {
       headers: {
         apikey: SUPABASE_SERVICE_KEY,
@@ -345,13 +345,17 @@ module.exports = async (req, res) => {
           email: account.email,
           personName: account.person_name,
           companyName: account.company_name,
+          position: account.position || '',
           phone: account.phone || '',
           countryCode: account.country_code || '',
           countryIso: account.country_iso || '',
           accountVerified: Boolean(account.account_verified),
           verificationStatus: account.verification_status || 'unverified',
+          verificationCountry: account.verification_country || '',
           websiteUrl: account.website_url || '',
           registrationNumber: account.registration_number || '',
+          verificationDocName: account.verification_doc_name || '',
+          verificationSubmittedAt: account.verification_submitted_at || null,
           createdAt: account.created_at,
         },
       });
@@ -391,8 +395,21 @@ module.exports = async (req, res) => {
 
     // 8. Submit advertiser account verification
     if (action === 'submit-verification') {
+      const personName = (body.personName || '').trim();
+      const position = (body.position || '').trim();
+      const companyName = (body.companyName || '').trim();
+      const verificationCountry = (body.country || '').trim();
       const websiteUrl = (body.websiteUrl || '').trim();
       const registrationNumber = (body.registrationNumber || '').trim();
+      const docUrl = typeof body.attachmentDataUrl === 'string' ? body.attachmentDataUrl.trim() : '';
+      const docName = (body.attachmentName || '').trim();
+
+      if (!personName || !position || !companyName || !verificationCountry) {
+        return sendJson(res, 400, { error: 'Please fill in country, your name, position, and company name.' });
+      }
+      if (!docUrl && !registrationNumber) {
+        return sendJson(res, 400, { error: 'Please upload a company proof document or enter your business registration number.' });
+      }
 
       const patchRes = await fetch(
         `${SUPABASE_URL}/rest/v1/advertiser_accounts?email=eq.${encodeURIComponent(email)}`,
@@ -405,9 +422,16 @@ module.exports = async (req, res) => {
             Prefer: 'return=representation',
           },
           body: JSON.stringify({
+            person_name: personName,
+            position,
+            company_name: companyName,
+            verification_country: verificationCountry,
             website_url: websiteUrl,
             registration_number: registrationNumber,
+            ...(docUrl ? { verification_doc_url: docUrl, verification_doc_name: docName || 'Company Proof' } : {}),
+            account_verified: false,
             verification_status: 'pending',
+            verification_submitted_at: new Date().toISOString(),
             updated_at: new Date().toISOString(),
           }),
         }
