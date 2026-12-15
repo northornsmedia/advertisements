@@ -146,23 +146,42 @@
       place-items: center;
     }
 
-    /* Horizontal Ad Creative Showcase Strip */
-    .showcase-strip {
-      display: flex;
-      align-items: stretch;
-      justify-content: center;
-      gap: 16px;
-      padding: 6px 24px 16px;
+    /* Infinite continuous horizontal marquee */
+    .showcase-viewport {
       width: 100%;
       overflow: hidden;
+      padding: 6px 0 16px;
       flex: 1;
-      max-height: 340px;
+      display: flex;
+      align-items: center;
+      max-height: 360px;
+    }
+
+    .showcase-track {
+      display: flex;
+      align-items: stretch;
+      gap: 16px;
+      width: max-content;
+      animation: marqueeScroll 34s linear infinite;
+      will-change: transform;
+    }
+
+    .showcase-viewport:hover .showcase-track {
+      animation-play-state: paused;
+    }
+
+    @keyframes marqueeScroll {
+      0% {
+        transform: translate3d(0, 0, 0);
+      }
+      100% {
+        transform: translate3d(-50%, 0, 0);
+      }
     }
 
     .creative-card {
-      flex: 1 1 0;
-      min-width: 190px;
-      max-width: 240px;
+      flex: 0 0 220px;
+      height: 300px;
       border-radius: 20px;
       overflow: hidden;
       position: relative;
@@ -256,30 +275,25 @@
     </a>
   </section>
 
-  <section class="showcase-strip" aria-label="Ad Format Showcase">
-    <div class="creative-card">
-      <img src="assets/patent_ad_creative.jpg" alt="Patent Advisory Placement">
-      <div class="creative-tag">Patent &amp; IP Advisory Card</div>
-    </div>
-
-    <div class="creative-card">
-      <img src="https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&w=700&q=80" alt="Law Firm Spotlight">
-      <div class="creative-tag">Global Law Firm Spotlight</div>
-    </div>
-
-    <div class="creative-card">
-      <img src="assets/tm_ad_creative.jpg" alt="Trademark Filing Campaign">
-      <div class="creative-tag">Trademark Practice Launch</div>
-    </div>
-
-    <div class="creative-card">
-      <img src="https://images.unsplash.com/photo-1556761175-5973dc0f32e7?auto=format&fit=crop&w=700&q=80" alt="Legal Tech Innovation">
-      <div class="creative-tag">Legal Tech &amp; AI Showcase</div>
-    </div>
-
-    <div class="creative-card">
-      <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=700&q=80" alt="Executive Summit Sponsor">
-      <div class="creative-tag">Verified Counsel Reach</div>
+  <section class="showcase-viewport" aria-label="Ad Format Showcase">
+    <div class="showcase-track">
+      <div class="creative-card"><img src="assets/showcase-1.jpg" alt="Ad Showcase 1"></div>
+      <div class="creative-card"><img src="assets/showcase-2.jpg" alt="Ad Showcase 2"></div>
+      <div class="creative-card"><img src="assets/showcase-3.jpg" alt="Ad Showcase 3"></div>
+      <div class="creative-card"><img src="assets/showcase-4.jpg" alt="Ad Showcase 4"></div>
+      <div class="creative-card"><img src="assets/showcase-5.jpg" alt="Ad Showcase 5"></div>
+      <div class="creative-card"><img src="assets/showcase-6.jpg" alt="Ad Showcase 6"></div>
+      <div class="creative-card"><img src="assets/showcase-7.jpg" alt="Ad Showcase 7"></div>
+      <div class="creative-card"><img src="assets/showcase-8.jpg" alt="Ad Showcase 8"></div>
+      <!-- Duplicated set for seamless infinite loop -->
+      <div class="creative-card" aria-hidden="true"><img src="assets/showcase-1.jpg" alt=""></div>
+      <div class="creative-card" aria-hidden="true"><img src="assets/showcase-2.jpg" alt=""></div>
+      <div class="creative-card" aria-hidden="true"><img src="assets/showcase-3.jpg" alt=""></div>
+      <div class="creative-card" aria-hidden="true"><img src="assets/showcase-4.jpg" alt=""></div>
+      <div class="creative-card" aria-hidden="true"><img src="assets/showcase-5.jpg" alt=""></div>
+      <div class="creative-card" aria-hidden="true"><img src="assets/showcase-6.jpg" alt=""></div>
+      <div class="creative-card" aria-hidden="true"><img src="assets/showcase-7.jpg" alt=""></div>
+      <div class="creative-card" aria-hidden="true"><img src="assets/showcase-8.jpg" alt=""></div>
     </div>
   </section>
 
