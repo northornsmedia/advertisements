@@ -144,7 +144,7 @@ module.exports = async (req, res) => {
             slot_placement: bodyData.slot_placement || 'feed_native',
             badge_text: 'Pending Review',
             target_audience: bodyData.target_audience || JSON.stringify({
-              credits_allocated: bodyData.credits_allocated || 10,
+              daily_budget_usd: bodyData.daily_budget_usd || 25,
               review_status: 'pending_review'
             }),
             is_active: false, // Mandatory: Cannot go live until admin explicitly approves

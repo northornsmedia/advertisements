@@ -492,7 +492,7 @@
 
     <div class="nav-actions">
       <a href="buy-credits.html" class="nav-btn secondary">
-        Buy Credits
+        Add Funds
       </a>
       <a id="nav-analytics-link" href="analytics.html?id=camp1" class="nav-btn secondary">
         View Analytics
@@ -563,23 +563,30 @@
             <input type="text" id="inp-img-url" class="form-input" placeholder="Or paste public banner image URL" style="margin-top: 0.75rem;" oninput="handleImageUrlInput(event)">
           </div>
 
-          <!-- Credit Allocation Section -->
-          <div class="form-group" id="credits-allocation-group">
-            <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.4rem;">
-              <label class="form-label" for="inp-credits" style="margin-bottom: 0;">Credits to Spend on This Ad</label>
-              <span style="font-size: 0.8rem; color: var(--text-secondary);" id="label-avail-credits">
-                Available: <strong id="val-avail-credits" style="color: var(--text);">0 Credits</strong>
+          <!-- Daily Ad Budget (USD) Section -->
+          <div class="form-group" id="daily-budget-group">
+            <div style="display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.5rem;">
+              <label class="form-label" for="inp-daily-budget" style="margin-bottom: 0;">What is your ad budget per day?</label>
+              <span style="font-size: 0.8rem; color: var(--text-secondary);">
+                Balance: <strong id="val-avail-balance" style="color: var(--text);">$0.00</strong>
+                &bull; <a href="buy-credits.html" style="color: var(--accent); text-decoration: none; font-weight: 600;">Add Funds</a>
               </span>
             </div>
-            <div style="display: flex; gap: 0.6rem; align-items: center;">
-              <input type="number" id="inp-credits" class="form-input" min="1" placeholder="Enter credits to allocate" required oninput="validateCreditInput()">
-              <span style="font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); white-space: nowrap;">Credits</span>
+            <div style="display: flex; gap: 0.5rem; align-items: center;">
+              <span style="font-size: 1.05rem; font-weight: 700; color: var(--text);">$</span>
+              <input type="number" id="inp-daily-budget" class="form-input" min="5" max="50000" step="1" value="25" placeholder="25" required oninput="syncBudgetFromInput()">
+              <span style="font-size: 0.85rem; font-weight: 600; color: var(--text-secondary); white-space: nowrap;">/ day (USD)</span>
             </div>
-            <div class="form-hint" id="credits-hint">
-              Allocated credits are deducted upon submission and cannot exceed your available balance.
+            <div style="margin-top: 0.9rem;">
+              <input type="range" id="budget-slider" min="5" max="1000" step="5" value="25" oninput="syncBudgetFromSlider()" style="width: 100%; accent-color: #1c1d21; cursor: pointer;">
+              <div style="display: flex; justify-content: space-between; font-size: 0.72rem; color: var(--text-secondary); margin-top: 0.25rem;">
+                <span>$5 / day</span>
+                <span id="budget-slider-display" style="font-weight: 700; color: var(--text);">$25 / day</span>
+                <span>$1,000+ / day</span>
+              </div>
             </div>
-            <div id="no-credits-warning" style="display: none; margin-top: 0.6rem; padding: 0.65rem 0.9rem; background: var(--danger-bg); border: 1px solid rgba(185, 28, 28, 0.2); border-radius: 10px; font-size: 0.82rem; color: var(--danger);">
-              <strong>Insufficient Balance:</strong> You have 0 available credits. <a href="buy-credits.html" style="color: var(--danger); font-weight: 700; text-decoration: underline;">Buy Credits Here &rarr;</a>
+            <div class="form-hint" id="budget-hint">
+              Type any daily budget or drag the slider dot left/right. Billed in USD directly from your account balance.
             </div>
           </div>
 
@@ -652,7 +659,7 @@
       &copy; 2026 WIPA ADS &bull; Women's IP Alliance
     </div>
     <div>
-      Platform developed in London &bull; <a href="dashboard.html">Dashboard</a> &bull; <a href="buy-credits.html">Buy Credits</a>
+      Platform developed in London &bull; <a href="dashboard.html">Dashboard</a> &bull; <a href="buy-credits.html">Add Funds</a>
     </div>
   </footer>
 
@@ -662,7 +669,7 @@
     const isNew = urlParams.get('new') === '1' || !adId;
 
     let currentCampaign = null;
-    let userAvailableCredits = 0;
+    let userAvailableBalance = 0;
 
     async function initForm() {
       let auth = null;
@@ -677,34 +684,31 @@
         return;
       }
 
-      // 1. Calculate Available Credits for this Advertiser
-      const isPartner = (auth.name === 'Global Tech' && auth.mode === 'partner');
-      userAvailableCredits = isPartner ? 50 : Number(localStorage.getItem(`wipa_credits_${auth.name}`) || 0);
+      // 1. Load USD Balance for this Advertiser
+      userAvailableBalance = Number(localStorage.getItem(`wipa_credits_${auth.name}`) || 0);
+      const valBalElem = document.getElementById('val-avail-balance');
+      if (valBalElem) {
+        valBalElem.textContent = '$' + userAvailableBalance.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
 
-      const valCreditsElem = document.getElementById('val-avail-credits');
-      const inpCredits = document.getElementById('inp-credits');
-      const warningElem = document.getElementById('no-credits-warning');
-      const btnSave = document.getElementById('btn-save');
-
-      if (valCreditsElem) valCreditsElem.textContent = `${userAvailableCredits} Credits`;
-
-      if (userAvailableCredits <= 0) {
-        if (inpCredits) {
-          inpCredits.disabled = true;
-          inpCredits.placeholder = '0 Credits available';
-        }
-        if (warningElem) warningElem.style.display = 'block';
-        if (btnSave) {
-          btnSave.disabled = true;
-          btnSave.textContent = 'Insufficient Credits to Publish';
-          btnSave.style.opacity = '0.6';
-          btnSave.style.cursor = 'not-allowed';
-        }
-      } else {
-        if (inpCredits) {
-          inpCredits.max = userAvailableCredits;
-          inpCredits.value = Math.min(10, userAvailableCredits);
-        }
+      const email = (auth.email || '').trim().toLowerCase();
+      if (email) {
+        fetch('/api/auth', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'get-profile', email })
+        })
+          .then(r => (r.ok ? r.json() : null))
+          .then(data => {
+            if (data?.profile && data.profile.balance !== undefined) {
+              userAvailableBalance = Number(data.profile.balance || 0);
+              localStorage.setItem(`wipa_credits_${auth.name}`, String(userAvailableBalance));
+              if (valBalElem) {
+                valBalElem.textContent = '$' + userAvailableBalance.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+              }
+            }
+          })
+          .catch(() => {});
       }
 
       // 2. Pre-fill form fields
@@ -730,11 +734,13 @@
         document.getElementById('inp-copy').value = currentCampaign.description || '';
         document.getElementById('inp-cta').value = currentCampaign.cta_label || 'Explore Offer →';
 
-        if (currentCampaign.target_audience && currentCampaign.target_audience.includes('credits_allocated')) {
+        if (currentCampaign.target_audience) {
           try {
             const parsed = JSON.parse(currentCampaign.target_audience);
-            if (parsed.credits_allocated) {
-              inpCredits.value = parsed.credits_allocated;
+            const savedBudget = Number(parsed.daily_budget_usd || parsed.credits_allocated || 25);
+            if (savedBudget > 0) {
+              document.getElementById('inp-daily-budget').value = savedBudget;
+              syncBudgetFromInput();
             }
           } catch (e) {}
         }
@@ -761,25 +767,34 @@
       }
     }
 
-    function validateCreditInput() {
-      const inp = document.getElementById('inp-credits');
-      const val = parseInt(inp.value, 10);
-      const hint = document.getElementById('credits-hint');
+    function syncBudgetFromSlider() {
+      const slider = document.getElementById('budget-slider');
+      const inp = document.getElementById('inp-daily-budget');
+      const disp = document.getElementById('budget-slider-display');
+      const val = Number(slider.value || 25);
+      inp.value = val;
+      if (disp) disp.textContent = `$${val.toLocaleString()} / day`;
+    }
 
-      if (isNaN(val) || val < 1) {
-        hint.style.color = '#ef4444';
-        hint.textContent = 'Please enter at least 1 credit to allocate.';
+    function syncBudgetFromInput() {
+      const inp = document.getElementById('inp-daily-budget');
+      const slider = document.getElementById('budget-slider');
+      const disp = document.getElementById('budget-slider-display');
+      const val = Math.max(0, Number(inp.value || 0));
+      if (slider) slider.value = Math.min(1000, Math.max(5, val || 5));
+      if (disp) disp.textContent = `$${val.toLocaleString()} / day`;
+    }
+
+    function validateBudgetInput() {
+      const val = Number(document.getElementById('inp-daily-budget').value || 0);
+      const hint = document.getElementById('budget-hint');
+      if (!Number.isFinite(val) || val < 5) {
+        hint.style.color = '#dc2626';
+        hint.textContent = 'Minimum daily budget is $5 USD / day.';
         return false;
       }
-
-      if (val > userAvailableCredits) {
-        hint.style.color = '#ef4444';
-        hint.textContent = `Cannot allocate ${val} credits. Your maximum available balance is ${userAvailableCredits} credits.`;
-        return false;
-      }
-
       hint.style.color = 'var(--text-secondary)';
-      hint.textContent = `Allocating ${val} credits. Deducted upon submission.`;
+      hint.textContent = `Daily budget set to $${val.toLocaleString()} USD / day.`;
       return true;
     }
 
@@ -882,7 +897,7 @@
       btn.disabled = true;
       btn.textContent = 'Verifying & Saving...';
 
-      if (!validateCreditInput()) {
+      if (!validateBudgetInput()) {
         btn.disabled = false;
         btn.textContent = 'Submit for Review';
         return;
@@ -894,7 +909,7 @@
       const description = document.getElementById('inp-copy').value.trim();
       const ctaLabel = document.getElementById('inp-cta').value.trim();
       const bannerImg = document.getElementById('form-thumb-img').src;
-      const creditsToSpend = parseInt(document.getElementById('inp-credits').value, 10);
+      const dailyBudgetUsd = Number(document.getElementById('inp-daily-budget').value || 25);
 
       if (!scanImageBuffer(bannerImg)) {
         btn.disabled = false;
@@ -905,7 +920,7 @@
 
       const targetAudiencePayload = JSON.stringify({
         audience: 'Verified Community Feed',
-        credits_allocated: creditsToSpend,
+        daily_budget_usd: dailyBudgetUsd,
         review_status: 'pending_review',
         submitted_at: new Date().toISOString()
       });
@@ -930,13 +945,6 @@
       try {
         const res = await saveCampaignToDb(campaignData);
         if (res.success) {
-          const auth = getWipaAuth();
-          if (auth && auth.name !== 'Global Tech') {
-            const key = `wipa_credits_${auth.name}`;
-            const remaining = Math.max(0, userAvailableCredits - creditsToSpend);
-            localStorage.setItem(key, remaining);
-          }
-
           showToast('Submitted: Campaign is queued for admin review.');
           setTimeout(() => {
             window.location.href = 'dashboard.html';
