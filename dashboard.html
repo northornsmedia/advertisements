@@ -3,31 +3,24 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Advertiser Dashboard | WIPA ADS</title>
-  <meta name="description" content="Manage live in-feed campaigns and ad credits on WIPA ADS.">
+  <title>Overview | WIPA Ads</title>
+  <meta name="description" content="Manage your WIPA Ads campaigns, impressions, and credits.">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="assets/supabase-config.js?v=20260929_clean_v7"></script>
+  <script src="assets/supabase-config.js?v=20261215_aws_v1"></script>
   <style>
     :root {
-      --bg: #ffffff;
-      --surface: #f5f5f7;
-      --surface-hover: #ebebee;
-      --card-bg: #ffffff;
-      --border: #e5e5ea;
-      --border-subtle: rgba(0, 0, 0, 0.08);
-      --text: #1d1d1f;
-      --text-secondary: #86868b;
-      --text-tertiary: #6e6e73;
-      --accent: #0071e3;
-      --accent-hover: #0077ed;
-      --success: #15803d;
-      --success-bg: #dcfce7;
-      --warning: #b45309;
-      --warning-bg: #fef3c7;
-      --danger: #b91c1c;
-      --danger-bg: #fee2e2;
-      --font-apple: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif;
-      --font-mono: "SF Mono", Menlo, Monaco, Consolas, monospace;
+      --shell-bg: #1c1d21;
+      --canvas-bg: #ffffff;
+      --text: #18181b;
+      --text-muted: #71717a;
+      --text-subtle: #a1a1aa;
+      --blue-card: #e8f1fd;
+      --lavender-card: #ebe7f8;
+      --mint-card: #e3f3e9;
+      --cream-card: #f8efd8;
+      --cta-blue: #c8defc;
+      --cta-blue-hover: #b7d3fa;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Inter", "SF Pro Display", "Segoe UI", Roboto, sans-serif;
     }
 
     *, *::before, *::after {
@@ -37,561 +30,908 @@
     }
 
     body {
-      background-color: var(--bg);
+      background-color: var(--shell-bg);
       color: var(--text);
-      font-family: var(--font-apple);
+      font-family: var(--font-sans);
       -webkit-font-smoothing: antialiased;
-      line-height: 1.47059;
-      letter-spacing: -0.022em;
+      -moz-osx-font-smoothing: grayscale;
       min-height: 100vh;
       display: flex;
+    }
+
+    /* Left Dark Icon Sidebar */
+    .sidebar {
+      width: 78px;
+      flex-shrink: 0;
+      display: flex;
       flex-direction: column;
-    }
-
-    /* TOP APPLE NAV */
-    .top-nav {
-      position: sticky;
-      top: 0;
-      background: rgba(255, 255, 255, 0.9);
-      backdrop-filter: saturate(180%) blur(20px);
-      -webkit-backdrop-filter: saturate(180%) blur(20px);
-      border-bottom: 1px solid var(--border-subtle);
-      padding: 1rem 2.5rem;
-      display: flex;
+      align-items: center;
       justify-content: space-between;
-      align-items: center;
-      z-index: 100;
+      padding: 22px 0;
+      color: #a1a1aa;
     }
 
-    .back-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.4rem;
-      font-size: 0.85rem;
-      font-weight: 500;
-      color: var(--accent);
+    .sidebar-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: #f5f0de;
+      color: #18181b;
+      display: grid;
+      place-items: center;
       text-decoration: none;
-      transition: opacity 0.2s ease;
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: -0.04em;
     }
 
-    .back-btn:hover {
-      opacity: 0.8;
-      text-decoration: underline;
-    }
-
-    .brand-stamp {
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: var(--text);
-      letter-spacing: -0.01em;
+    .sidebar-nav {
       display: flex;
+      flex-direction: column;
       align-items: center;
-      gap: 0.5rem;
+      gap: 10px;
+      margin-top: 28px;
+      margin-bottom: auto;
     }
 
-    .nav-links {
-      display: flex;
-      align-items: center;
-      gap: 1.25rem;
-    }
-
-    .nav-link {
-      font-size: 0.85rem;
-      font-weight: 500;
-      color: var(--text-secondary);
+    .side-link {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      color: #8e9099;
       text-decoration: none;
-      transition: color 0.2s ease;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      transition: color 0.15s ease, background 0.15s ease;
     }
 
-    .nav-link:hover {
-      color: var(--text);
+    .side-link:hover {
+      color: #ffffff;
+      background: #2b2d33;
     }
 
-    .nav-link.highlight {
-      color: var(--accent);
-      font-weight: 600;
+    .side-link.active {
+      color: #ffffff;
+      background: #2b2d33;
     }
 
-    .pulse-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #10b981;
-      display: inline-block;
-    }
-
-    /* MAIN CONTAINER */
-    .dashboard-wrapper {
+    /* Main White Rounded Canvas */
+    .main-canvas {
       flex: 1;
-      max-width: 1040px;
-      width: 100%;
-      margin: 0 auto;
-      padding: 3rem 1.5rem 5rem 1.5rem;
-    }
-
-    .dash-header {
+      min-width: 0;
+      background: var(--canvas-bg);
+      margin: 12px 12px 12px 0;
+      border-radius: 28px;
+      padding: 26px 34px 30px;
       display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      margin-bottom: 2.25rem;
+      flex-direction: column;
+      gap: 24px;
     }
 
-    .dash-greeting {
-      font-size: 2.1rem;
+    /* Top Canvas Header */
+    .canvas-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .page-title {
+      font-size: 24px;
       font-weight: 700;
       letter-spacing: -0.03em;
-      margin-bottom: 0.35rem;
-    }
-
-    .dash-meta {
-      font-size: 0.95rem;
-      color: var(--text-secondary);
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-      flex-wrap: wrap;
-    }
-
-    .meta-tag {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.3rem;
-      background: var(--surface);
-      padding: 0.2rem 0.65rem;
-      border-radius: 980px;
-      font-size: 0.76rem;
       color: var(--text);
-      font-weight: 600;
     }
 
     .header-actions {
       display: flex;
       align-items: center;
-      gap: 0.75rem;
+      gap: 10px;
+      position: relative;
     }
 
-    .logout-btn {
-      background: var(--surface);
+    .search-inline {
+      display: none;
+      align-items: center;
+      background: #f4f4f5;
+      border-radius: 9999px;
+      padding: 0 12px;
+      height: 36px;
+    }
+
+    .search-inline.open {
+      display: flex;
+    }
+
+    .search-inline input {
+      border: none;
+      background: transparent;
+      outline: none;
+      font-family: var(--font-sans);
+      font-size: 13px;
       color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 980px;
-      padding: 0.5rem 1.25rem;
-      font-size: 0.85rem;
-      font-weight: 600;
+      width: 170px;
+    }
+
+    .icon-circle {
+      width: 36px;
+      height: 36px;
+      border-radius: 9999px;
+      background: #f4f4f5;
+      border: none;
+      display: grid;
+      place-items: center;
+      color: var(--text);
       cursor: pointer;
       text-decoration: none;
       transition: background 0.15s ease;
     }
 
-    .logout-btn:hover {
-      background: var(--surface-hover);
+    .icon-circle:hover {
+      background: #e4e4e7;
     }
 
-    /* STATS GRID */
-    .stats-cards-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 1.5rem;
-      margin-bottom: 3.25rem;
-    }
-
-    .stat-card {
-      background: var(--surface);
-      border: 1px solid var(--border-subtle);
-      border-radius: 18px;
-      padding: 1.75rem;
-      transition: transform 0.2s ease;
-    }
-
-    .stat-card:hover {
-      transform: translateY(-2px);
-    }
-
-    .stat-card-title {
-      font-size: 0.82rem;
-      color: var(--text-secondary);
-      font-weight: 600;
-      margin-bottom: 0.4rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
-    .stat-card-num {
-      font-size: 2.25rem;
-      font-weight: 700;
-      letter-spacing: -0.035em;
-      color: var(--text);
-      font-family: var(--font-apple);
-    }
-
-    .stat-card-sub {
-      font-size: 0.8rem;
-      color: var(--text-tertiary);
-      margin-top: 0.35rem;
-    }
-
-    .stat-badge {
-      font-size: 0.72rem;
-      font-weight: 600;
-      padding: 0.15rem 0.55rem;
-      border-radius: 980px;
-      background: #e5e5ea;
-      color: var(--text);
-    }
-
-    .stat-badge.active {
-      background: var(--success-bg);
-      color: var(--success);
-    }
-
-    /* CAMPAIGNS SECTION */
-    .dash-section-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 1.25rem;
-    }
-
-    .dash-section-title {
-      font-size: 1.35rem;
-      font-weight: 700;
-      letter-spacing: -0.025em;
-    }
-
-    .section-actions {
-      display: flex;
-      gap: 0.75rem;
-    }
-
-    .camp-btn {
+    .profile-pill {
       display: inline-flex;
       align-items: center;
-      gap: 0.4rem;
-      padding: 0.5rem 1.1rem;
-      border-radius: 980px;
-      font-size: 0.82rem;
-      font-weight: 600;
-      cursor: pointer;
-      text-decoration: none;
-      transition: all 0.15s ease;
-    }
-
-    .camp-btn.primary {
-      background: var(--text);
-      color: #ffffff;
+      gap: 8px;
+      background: #f4f4f5;
       border: none;
-    }
-
-    .camp-btn.primary:hover {
-      background: #333336;
-    }
-
-    .camp-btn.secondary {
-      background: var(--surface);
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-
-    .camp-btn.secondary:hover {
-      background: var(--surface-hover);
-    }
-
-    /* CAMPAIGN CARD ITEM */
-    .campaign-list {
-      display: flex;
-      flex-direction: column;
-      gap: 1.25rem;
-    }
-
-    .campaign-item {
-      background: #ffffff;
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 1.5rem;
-      display: flex;
-      align-items: center;
-      gap: 1.75rem;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.02);
-      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-
-    .campaign-item:hover {
-      border-color: #c7c7cc;
-      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.04);
-    }
-
-    .camp-creative-thumb {
-      width: 170px;
-      height: 100px;
-      border-radius: 12px;
-      overflow: hidden;
-      flex-shrink: 0;
-      background: #000;
-      position: relative;
+      padding: 4px 12px 4px 5px;
+      border-radius: 9999px;
       cursor: pointer;
-      display: block;
-      border: 1px solid var(--border-subtle);
-    }
-
-    .camp-creative-thumb img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      transition: transform 0.3s ease;
-    }
-
-    .camp-creative-thumb:hover img {
-      transform: scale(1.05);
-    }
-
-    .thumb-zoom-badge {
-      position: absolute;
-      bottom: 6px;
-      right: 6px;
-      background: rgba(0, 0, 0, 0.75);
-      color: #ffffff;
-      font-size: 0.65rem;
+      font-family: var(--font-sans);
+      font-size: 13px;
       font-weight: 600;
-      padding: 2px 6px;
-      border-radius: 6px;
+      color: var(--text);
+      transition: background 0.15s ease;
     }
 
-    .camp-info {
-      flex: 1;
-      min-width: 0;
+    .profile-pill:hover {
+      background: #e4e4e7;
     }
 
-    .camp-title-row {
+    .profile-avatar {
+      width: 28px;
+      height: 28px;
+      border-radius: 9999px;
+      background: #1c1d21;
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .profile-menu {
+      display: none;
+      position: absolute;
+      right: 0;
+      top: 44px;
+      width: 185px;
+      background: #ffffff;
+      border-radius: 14px;
+      box-shadow: 0 16px 36px -8px rgba(0, 0, 0, 0.14);
+      padding: 6px;
+      z-index: 40;
+    }
+
+    .profile-menu.open {
+      display: block;
+    }
+
+    .profile-menu-item {
+      width: 100%;
       display: flex;
       align-items: center;
-      gap: 0.65rem;
-      margin-bottom: 0.35rem;
-      flex-wrap: wrap;
+      gap: 8px;
+      padding: 9px 12px;
+      border: none;
+      background: transparent;
+      border-radius: 10px;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text);
+      text-decoration: none;
+      cursor: pointer;
+      text-align: left;
     }
 
-    .camp-title-row h4 {
-      font-size: 1.05rem;
+    .profile-menu-item:hover {
+      background: #f4f4f5;
+    }
+
+    /* Top Row: Portfolio-style Reach Chart + 3 Pastel Asset Cards */
+    .top-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 24px;
+      align-items: stretch;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      font-size: 16px;
       font-weight: 700;
       letter-spacing: -0.02em;
       color: var(--text);
     }
 
-    .camp-badge {
-      font-size: 0.72rem;
-      font-weight: 600;
-      padding: 0.18rem 0.6rem;
+    .reach-card {
+      background: var(--blue-card);
+      border-radius: 20px;
+      padding: 20px 22px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 215px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .reach-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      z-index: 2;
+    }
+
+    .reach-value {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .reach-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 4px;
+      font-weight: 500;
+    }
+
+    .chart-tooltip {
+      background: #1c1d21;
+      color: #ffffff;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 5px 11px;
       border-radius: 9999px;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
     }
 
-    .camp-badge.active {
-      background: var(--success-bg);
-      color: var(--success);
+    .chart-wrap {
+      width: 100%;
+      height: 82px;
+      margin: 6px 0 4px;
     }
 
-    .camp-badge.warning {
-      background: var(--warning-bg);
-      color: var(--warning);
-    }
-
-    .camp-badge.danger {
-      background: var(--danger-bg);
-      color: var(--danger);
-    }
-
-    .camp-badge.paused {
-      background: var(--surface);
-      color: var(--text-secondary);
-      border: 1px solid var(--border);
-    }
-
-    .camp-meta-text {
-      font-size: 0.85rem;
-      color: var(--text-secondary);
-      margin-bottom: 0.4rem;
-    }
-
-    .camp-dest-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.35rem;
-      font-size: 0.8rem;
-      color: var(--accent);
-      text-decoration: none;
-      word-break: break-all;
-    }
-
-    .camp-dest-link:hover {
-      text-decoration: underline;
-    }
-
-    .camp-actions {
+    .chart-tabs {
       display: flex;
       align-items: center;
-      gap: 0.65rem;
+      gap: 14px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-subtle);
+      z-index: 2;
+    }
+
+    .chart-tab {
+      background: none;
+      border: none;
+      font-family: var(--font-sans);
+      font-size: 11px;
+      font-weight: 600;
+      color: #94a3b8;
+      cursor: pointer;
+      padding: 2px 0;
+    }
+
+    .chart-tab.active {
+      color: var(--text);
+    }
+
+    /* 3 Pastel Metric Cards */
+    .assets-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      height: calc(100% - 32px);
+    }
+
+    .asset-card {
+      border-radius: 20px;
+      padding: 18px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 215px;
+      text-decoration: none;
+      color: var(--text);
+      transition: transform 0.15s ease;
+    }
+
+    .asset-card:hover {
+      transform: translateY(-2px);
+    }
+
+    .asset-card.lavender { background: var(--lavender-card); }
+    .asset-card.mint { background: var(--mint-card); }
+    .asset-card.cream { background: var(--cream-card); }
+
+    .asset-val {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .asset-sub {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 3px;
+      font-weight: 500;
+    }
+
+    .asset-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .asset-icon-box {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: #ffffff;
+      display: grid;
+      place-items: center;
+      color: var(--text);
       flex-shrink: 0;
     }
 
-    /* FOOTER */
-    footer {
-      border-top: 1px solid var(--border-subtle);
-      padding: 2rem 2.5rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.82rem;
-      color: var(--text-secondary);
-      background: var(--surface);
+    .asset-delta {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #059669;
     }
 
-    footer a {
-      color: var(--text);
+    .asset-delta.neutral {
+      color: var(--text-muted);
+    }
+
+    /* Bottom Grid: Campaigns List + Dark Promo Card */
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 0.85fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .filter-pills {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .filter-pill {
+      border: none;
+      background: #f4f4f5;
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 9999px;
+      cursor: pointer;
       text-decoration: none;
     }
 
-    footer a:hover {
-      text-decoration: underline;
+    .filter-pill.active {
+      background: #1c1d21;
+      color: #ffffff;
     }
 
-    @media (max-width: 860px) {
-      .top-nav {
-        padding: 1rem 1.25rem;
-      }
-      .dashboard-wrapper {
-        padding: 2rem 1.25rem 4rem 1.25rem;
-      }
-      .stats-cards-grid {
+    .campaigns-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .campaigns-table th {
+      text-align: left;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--text-subtle);
+      padding: 6px 8px 10px;
+    }
+
+    .campaigns-table td {
+      padding: 11px 8px;
+      font-size: 13.5px;
+      vertical-align: middle;
+    }
+
+    .campaigns-table tbody tr {
+      border-radius: 14px;
+      transition: background 0.15s ease;
+    }
+
+    .campaigns-table tbody tr:hover {
+      background: #f8f9fa;
+    }
+
+    .camp-cell-brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .camp-thumb {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      object-fit: cover;
+      background: #1c1d21;
+      flex-shrink: 0;
+    }
+
+    .camp-name {
+      font-weight: 700;
+      color: var(--text);
+      font-size: 13.5px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 220px;
+    }
+
+    .camp-url {
+      font-size: 11.5px;
+      color: var(--text-subtle);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 220px;
+    }
+
+    .status-text {
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .status-text.active { color: #059669; }
+    .status-text.pending { color: #d97706; }
+    .status-text.paused { color: #71717a; }
+
+    .row-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 6px;
+    }
+
+    .row-action-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      background: #f4f4f5;
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      text-decoration: none;
+      transition: background 0.15s ease;
+    }
+
+    .row-action-btn:hover {
+      background: #e4e4e7;
+    }
+
+    .empty-state {
+      background: #f8f9fa;
+      border-radius: 20px;
+      padding: 36px 24px;
+      text-align: center;
+    }
+
+    .empty-state h3 {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .empty-state p {
+      font-size: 13px;
+      color: var(--text-muted);
+      max-width: 380px;
+      margin: 0 auto 18px;
+      line-height: 1.5;
+    }
+
+    .btn-dark-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      background: #1c1d21;
+      color: #ffffff;
+      border: none;
+      border-radius: 9999px;
+      padding: 10px 20px;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    /* Dark Promo Card (bottom-right) */
+    .promo-card {
+      background: var(--shell-bg);
+      color: #ffffff;
+      border-radius: 22px;
+      padding: 26px 24px;
+      position: relative;
+      overflow: hidden;
+      min-height: 230px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .promo-title {
+      font-size: 21px;
+      font-weight: 700;
+      line-height: 1.28;
+      letter-spacing: -0.02em;
+      max-width: 240px;
+    }
+
+    .promo-chip {
+      display: inline-block;
+      background: #2b2d33;
+      color: #ffffff;
+      padding: 2px 10px;
+      border-radius: 8px;
+      font-size: 18px;
+      transform: rotate(-4deg);
+      margin: 0 3px;
+    }
+
+    .promo-desc {
+      font-size: 12.5px;
+      color: #a1a1aa;
+      line-height: 1.5;
+      margin: 12px 0 22px;
+      max-width: 250px;
+    }
+
+    .promo-cta {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--cta-blue);
+      color: var(--text);
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 700;
+      padding: 11px 22px;
+      border-radius: 9999px;
+      text-decoration: none;
+      width: fit-content;
+      transition: background 0.15s ease;
+      position: relative;
+      z-index: 2;
+    }
+
+    .promo-cta:hover {
+      background: var(--cta-blue-hover);
+    }
+
+    .promo-wireframe {
+      position: absolute;
+      right: -12px;
+      bottom: -16px;
+      width: 145px;
+      height: 145px;
+      pointer-events: none;
+      opacity: 0.25;
+    }
+
+    @media (max-width: 1080px) {
+      .top-grid, .bottom-grid {
         grid-template-columns: 1fr;
       }
-      .campaign-item {
+    }
+
+    @media (max-width: 720px) {
+      body {
         flex-direction: column;
-        align-items: flex-start;
       }
-      .camp-creative-thumb {
+
+      .sidebar {
         width: 100%;
-        height: 180px;
+        flex-direction: row;
+        padding: 12px 18px;
       }
-      .camp-actions {
-        width: 100%;
+
+      .sidebar-nav {
+        flex-direction: row;
+        margin: 0;
+        gap: 6px;
+      }
+
+      .main-canvas {
+        margin: 0;
+        border-radius: 24px 24px 0 0;
+        padding: 20px 16px 28px;
+      }
+
+      .assets-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .asset-card {
+        min-height: 120px;
       }
     }
   </style>
 </head>
 <body>
 
-  <!-- Top Apple Nav -->
-  <header class="top-nav">
-    <a href="index.html" class="back-btn">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-        <line x1="19" y1="12" x2="5" y2="12"></line>
-        <polyline points="12 19 5 12 12 5"></polyline>
+  <!-- Left Dark Icon Sidebar -->
+  <aside class="sidebar">
+    <a href="index.html" class="sidebar-logo" title="WIPA Ads Home">W</a>
+
+    <nav class="sidebar-nav" aria-label="Dashboard Navigation">
+      <a href="dashboard.html" class="side-link active" title="Overview">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+          <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+          <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+          <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+        </svg>
+      </a>
+
+      <a href="buy-credits.html" class="side-link" title="Buy Credits">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+          <line x1="2" y1="10" x2="22" y2="10"></line>
+        </svg>
+      </a>
+
+      <a href="edit-ad.html?new=1" class="side-link" title="Create New Ad">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="20" x2="18" y2="10"></line>
+          <line x1="12" y1="20" x2="12" y2="4"></line>
+          <line x1="6" y1="20" x2="6" y2="14"></line>
+        </svg>
+      </a>
+
+      <a href="how-it-works.html" class="side-link" title="Specs & Cadence">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+        </svg>
+      </a>
+    </nav>
+
+    <button type="button" class="side-link" title="Sign Out" onclick="signOutUser()">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+        <polyline points="16 17 21 12 16 7"></polyline>
+        <line x1="21" y1="12" x2="9" y2="12"></line>
       </svg>
-      <span>Back to Home</span>
-    </a>
+    </button>
+  </aside>
 
-    <div class="brand-stamp">
-      <span>WIPA ADS // CAMPAIGN STUDIO</span>
-    </div>
+  <!-- Main Rounded White Canvas -->
+  <main class="main-canvas">
+    <header class="canvas-header">
+      <h1 class="page-title">Overview</h1>
 
-    <div class="nav-links">
-      <a href="buy-credits.html" class="nav-link highlight">Buy Credits</a>
-      <a href="how-it-works.html" class="nav-link">Pricing &amp; Specs</a>
-    </div>
-  </header>
-
-  <main class="dashboard-wrapper">
-    <div class="dash-header">
-      <div>
-        <h1 class="dash-greeting" id="dash-greeting">Welcome</h1>
-        <div class="dash-meta">
-          <span class="meta-tag">
-            <span class="pulse-dot"></span>
-            Guaranteed Cadence 4:1 Feed Injection
-          </span>
-          <span class="meta-tag" id="dash-tier-tag">
-            Verified Advertiser Placement
-          </span>
-        </div>
-      </div>
       <div class="header-actions">
-        <a href="buy-credits.html" class="camp-btn secondary">
-          Buy Credits
+        <div class="search-inline" id="search-inline">
+          <input type="text" id="campaign-search-input" placeholder="Search campaigns..." oninput="filterCampaignSearch(this.value)">
+        </div>
+
+        <button type="button" class="icon-circle" title="Search campaigns" onclick="toggleSearchBar()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+        </button>
+
+        <a href="how-it-works.html" class="icon-circle" title="Cadence & Guidelines">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+          </svg>
         </a>
-        <a href="edit-ad.html?new=1" class="camp-btn primary">
-          + Create New Ad
-        </a>
-        <a href="login.html" class="logout-btn" onclick="clearWipaAuth();">Sign Out</a>
-      </div>
-    </div>
 
-    <!-- Stats Overview (3 Clean Cards) -->
-    <div class="stats-cards-grid">
-      <div class="stat-card">
-        <div class="stat-card-title">
-          <span>Available Credits</span>
-          <span class="stat-badge active" id="stat-credits-status">Active</span>
-        </div>
-        <div class="stat-card-num" id="stat-credits">0</div>
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 0.35rem;">
-          <div class="stat-card-sub" id="stat-credits-sub">0 Credits available</div>
-          <a href="buy-credits.html" class="camp-btn secondary" style="padding: 0.25rem 0.75rem; font-size: 0.75rem;">Buy Credits</a>
+        <button type="button" class="profile-pill" id="profile-pill-btn" onclick="toggleProfileMenu(event)">
+          <span class="profile-avatar" id="dash-avatar">W</span>
+          <span id="dash-greeting">Advertiser</span>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </button>
+
+        <div class="profile-menu" id="profile-menu">
+          <a href="buy-credits.html" class="profile-menu-item">Buy Ad Credits</a>
+          <a href="edit-ad.html?new=1" class="profile-menu-item">Create New Ad</a>
+          <button type="button" class="profile-menu-item" style="color: #dc2626;" onclick="signOutUser()">Sign Out</button>
         </div>
       </div>
+    </header>
 
-      <div class="stat-card">
-        <div class="stat-card-title">
-          <span>Total In-Feed Impressions</span>
-          <span class="pulse-dot"></span>
+    <!-- Top Section: Reach Chart + 3 Pastel Metric Cards -->
+    <section class="top-grid">
+      <div>
+        <div class="section-head">
+          <h2 class="section-title">Reach &amp; Delivery</h2>
         </div>
-        <div class="stat-card-num" id="stat-total-impressions">0</div>
-        <div class="stat-card-sub" id="stat-imp-sub">No feed delivery yet</div>
-      </div>
 
-      <div class="stat-card">
-        <div class="stat-card-title">
-          <span>Average Click-Through Rate</span>
-          <span class="stat-badge">High Intent</span>
+        <div class="reach-card">
+          <div class="reach-top">
+            <div>
+              <div class="reach-value" id="stat-total-impressions">0</div>
+              <div class="reach-label" id="stat-imp-sub">No feed delivery yet</div>
+            </div>
+            <div class="chart-tooltip" id="chart-tooltip-pill">0 Impressions</div>
+          </div>
+
+          <div class="chart-wrap">
+            <svg viewBox="0 0 420 82" width="100%" height="100%" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="reachGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#60a5fa" stop-opacity="0.28"/>
+                  <stop offset="100%" stop-color="#60a5fa" stop-opacity="0"/>
+                </linearGradient>
+              </defs>
+              <path id="reach-area" d="M0,62 L60,58 L120,60 L180,52 L240,56 L300,44 L360,48 L420,38 L420,82 L0,82 Z" fill="url(#reachGrad)"/>
+              <path id="reach-line" d="M0,62 L60,58 L120,60 L180,52 L240,56 L300,44 L360,48 L420,38" fill="none" stroke="#60a5fa" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+              <line x1="300" y1="10" x2="300" y2="80" stroke="#93c5fd" stroke-dasharray="3 3" stroke-width="1.2"/>
+              <circle cx="300" cy="44" r="4.5" fill="#60a5fa" stroke="#ffffff" stroke-width="2"/>
+            </svg>
+          </div>
+
+          <div class="chart-tabs" id="chart-tabs">
+            <button type="button" class="chart-tab" onclick="selectTimeframe(this, '1H')">1H</button>
+            <button type="button" class="chart-tab" onclick="selectTimeframe(this, '24H')">24H</button>
+            <button type="button" class="chart-tab active" onclick="selectTimeframe(this, '1W')">1W</button>
+            <button type="button" class="chart-tab" onclick="selectTimeframe(this, '1M')">1M</button>
+            <button type="button" class="chart-tab" onclick="selectTimeframe(this, '1Y')">1Y</button>
+            <button type="button" class="chart-tab" onclick="selectTimeframe(this, 'ALL')">ALL</button>
+          </div>
         </div>
-        <div class="stat-card-num" id="stat-avg-ctr">0.00%</div>
-        <div class="stat-card-sub" id="stat-clicks-sub">0 clicks captured</div>
       </div>
-    </div>
 
-    <!-- Active Campaigns Header -->
-    <div class="dash-section-header">
-      <h2 class="dash-section-title">
-        <span>Your In-Feed Campaigns</span>
-      </h2>
-      <div class="section-actions">
-        <a href="buy-credits.html" class="camp-btn secondary">
-          Buy Credits
-        </a>
+      <div>
+        <div class="section-head">
+          <h2 class="section-title">Your Account</h2>
+          <a href="edit-ad.html?new=1" style="color: var(--text); text-decoration: none;" title="Create New Ad">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="4" y1="21" x2="4" y2="14"></line>
+              <line x1="4" y1="10" x2="4" y2="3"></line>
+              <line x1="12" y1="21" x2="12" y2="12"></line>
+              <line x1="12" y1="8" x2="12" y2="3"></line>
+              <line x1="20" y1="21" x2="20" y2="16"></line>
+              <line x1="20" y1="12" x2="20" y2="3"></line>
+              <line x1="1" y1="14" x2="7" y2="14"></line>
+              <line x1="9" y1="8" x2="15" y2="8"></line>
+              <line x1="17" y1="16" x2="23" y2="16"></line>
+            </svg>
+          </a>
+        </div>
+
+        <div class="assets-grid">
+          <a href="buy-credits.html" class="asset-card lavender">
+            <div>
+              <div class="asset-val" id="stat-credits">0</div>
+              <div class="asset-sub" id="stat-credits-sub">Available Credits</div>
+            </div>
+            <div class="asset-foot">
+              <div class="asset-icon-box">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="9"></circle>
+                  <path d="M12 8v8"></path>
+                  <path d="M8 12h8"></path>
+                </svg>
+              </div>
+              <span class="asset-delta" id="stat-credits-status">Top up</span>
+            </div>
+          </a>
+
+          <div class="asset-card mint">
+            <div>
+              <div class="asset-val" id="stat-avg-ctr">0.00%</div>
+              <div class="asset-sub" id="stat-clicks-sub">0 clicks captured</div>
+            </div>
+            <div class="asset-foot">
+              <div class="asset-icon-box">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+                </svg>
+              </div>
+              <span class="asset-delta">Avg CTR</span>
+            </div>
+          </div>
+
+          <a href="edit-ad.html?new=1" class="asset-card cream">
+            <div>
+              <div class="asset-val" id="stat-campaign-count">0</div>
+              <div class="asset-sub" id="dash-tier-tag">Registered Advertiser</div>
+            </div>
+            <div class="asset-foot">
+              <div class="asset-icon-box">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                </svg>
+              </div>
+              <span class="asset-delta neutral">4:1 Feed</span>
+            </div>
+          </a>
+        </div>
       </div>
-    </div>
+    </section>
 
-    <!-- CAMPAIGNS CONTAINER -->
-    <div class="campaign-list" id="campaigns-container">
-      <div style="text-align: center; padding: 3rem; color: var(--text-secondary);">
-        Connecting to live database and fetching campaigns...
+    <!-- Bottom Section: Campaigns Table + Dark Promo Card -->
+    <section class="bottom-grid">
+      <div>
+        <div class="section-head">
+          <h2 class="section-title">Your In-Feed Campaigns</h2>
+          <div class="filter-pills">
+            <button type="button" class="filter-pill active" onclick="setCampaignFilter('all', this)">All</button>
+            <button type="button" class="filter-pill" onclick="setCampaignFilter('active', this)">Active</button>
+            <a href="edit-ad.html?new=1" class="filter-pill" style="background: #1c1d21; color: #ffffff;">+ New Ad</a>
+          </div>
+        </div>
+
+        <div id="campaigns-container"></div>
       </div>
-    </div>
 
+      <aside class="promo-card">
+        <div>
+          <div class="promo-title">
+            Launch <span class="promo-chip">native</span> ads across WIPA Feed!
+          </div>
+          <p class="promo-desc">
+            Deliver your banner natively after every 4th feed card to verified IP counsel &amp; law firms.
+          </p>
+        </div>
+
+        <a href="edit-ad.html?new=1" class="promo-cta">+ Create New Ad</a>
+
+        <svg class="promo-wireframe" viewBox="0 0 120 120" fill="none">
+          <rect x="35" y="25" width="75" height="75" rx="12" stroke="#ffffff" stroke-width="1.2" transform="rotate(-12 35 25)"/>
+          <rect x="45" y="38" width="75" height="75" rx="12" stroke="#ffffff" stroke-width="1.2" transform="rotate(-6 45 38)"/>
+          <rect x="55" y="50" width="75" height="75" rx="12" stroke="#ffffff" stroke-width="1.2"/>
+        </svg>
+      </aside>
+    </section>
   </main>
-
-  <footer>
-    <div>
-      &copy; 2026 WIPA ADS &bull; Women's IP Alliance
-    </div>
-    <div>
-      Platform developed in London &bull; <a href="buy-credits.html">Buy Credits</a> &bull; <a href="how-it-works.html">Specs &amp; Cadence</a>
-    </div>
-  </footer>
 
   <script>
     let auth = null;
     let currentCampaigns = [];
+    let currentFilter = 'all';
+    let currentSearch = '';
 
-    // 1. Authenticate user
     try {
       auth = getWipaAuth();
     } catch (e) {
@@ -603,18 +943,58 @@
     }
 
     const greetingElem = document.getElementById('dash-greeting');
-    if (greetingElem) {
-      greetingElem.textContent = auth.name;
+    const avatarElem = document.getElementById('dash-avatar');
+    if (greetingElem) greetingElem.textContent = auth.name;
+    if (avatarElem) {
+      const parts = String(auth.name).trim().split(/\s+/);
+      avatarElem.textContent = parts.length >= 2
+        ? (parts[0][0] + parts[1][0]).toUpperCase()
+        : String(auth.name).slice(0, 2).toUpperCase();
     }
 
-    const tierTag = document.getElementById('dash-tier-tag');
-    if (tierTag) {
-      tierTag.textContent = (auth.name === 'Global Tech' && auth.mode === 'partner') 
-        ? 'Verified Partner' 
-        : 'Registered Advertiser';
+    function signOutUser() {
+      clearWipaAuth();
+      window.location.href = 'login.html';
     }
 
-    // 2. Fetch and render campaigns
+    function toggleProfileMenu(e) {
+      e.stopPropagation();
+      document.getElementById('profile-menu').classList.toggle('open');
+    }
+
+    function toggleSearchBar() {
+      const box = document.getElementById('search-inline');
+      box.classList.toggle('open');
+      if (box.classList.contains('open')) {
+        document.getElementById('campaign-search-input').focus();
+      }
+    }
+
+    function filterCampaignSearch(val) {
+      currentSearch = val.trim().toLowerCase();
+      renderCampaigns(currentCampaigns);
+    }
+
+    function setCampaignFilter(filter, btn) {
+      currentFilter = filter;
+      document.querySelectorAll('.filter-pills button.filter-pill').forEach(b => b.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderCampaigns(currentCampaigns);
+    }
+
+    function selectTimeframe(btn) {
+      document.querySelectorAll('#chart-tabs .chart-tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    document.addEventListener('click', (e) => {
+      const menu = document.getElementById('profile-menu');
+      const pill = document.getElementById('profile-pill-btn');
+      if (menu && pill && !menu.contains(e.target) && !pill.contains(e.target)) {
+        menu.classList.remove('open');
+      }
+    });
+
     async function loadCampaigns() {
       try {
         currentCampaigns = await fetchCampaigns();
@@ -628,164 +1008,132 @@
 
     function renderCampaigns(campaigns) {
       const container = document.getElementById('campaigns-container');
-      if (!campaigns || campaigns.length === 0) {
+      let list = Array.isArray(campaigns) ? campaigns.slice() : [];
+
+      if (currentFilter === 'active') {
+        list = list.filter(c => c.is_active && c.badge_text !== 'Pending Review');
+      }
+      if (currentSearch) {
+        list = list.filter(c =>
+          (c.headline || c.title || '').toLowerCase().includes(currentSearch) ||
+          (c.target_url || '').toLowerCase().includes(currentSearch)
+        );
+      }
+
+      if (list.length === 0) {
         container.innerHTML = `
-          <div style="text-align: center; padding: 3.5rem 2rem; background: var(--surface); border: 1px dashed var(--border); border-radius: 20px;">
-            <h3 style="font-size: 1.25rem; font-weight: 700; margin-bottom: 0.5rem; letter-spacing: -0.02em;">No In-Feed Campaigns Yet</h3>
-            <p style="color: var(--text-secondary); font-size: 0.92rem; max-width: 480px; margin: 0 auto 1.5rem auto; line-height: 1.5;">
-              Welcome, <strong>${auth.name}</strong>. You have not launched any in-feed campaigns yet. Create your first campaign to start delivering natively to verified IP counsel.
-            </p>
-            <a href="edit-ad.html?new=1" class="camp-btn primary" style="font-size: 0.92rem; padding: 0.75rem 1.6rem;">+ Create First In-Feed Campaign</a>
+          <div class="empty-state">
+            <h3>No In-Feed Campaigns Yet</h3>
+            <p>Welcome, <strong>${auth.name}</strong>. Launch your first native campaign to start reaching verified IP professionals.</p>
+            <a href="edit-ad.html?new=1" class="btn-dark-pill">+ Create First In-Feed Campaign</a>
           </div>
         `;
         return;
       }
 
-      container.innerHTML = '';
-      campaigns.forEach((camp) => {
+      const rowsHtml = list.map((camp) => {
         const id = camp.id;
         const impressions = Number(camp.impressions_count || 0);
         const clicks = Number(camp.clicks_count || 0);
         const ctr = impressions > 0 ? ((clicks / impressions) * 100).toFixed(2) + '%' : '0.00%';
-        
-        const isPending = camp.badge_text === 'Pending Review' || (camp.target_audience && camp.target_audience.includes('pending_review'));
-        const isRejected = camp.badge_text === 'Rejected';
-        
-        let statusBadge = `<span class="camp-badge active">Active</span>`;
-        if (isPending) {
-          statusBadge = `<span class="camp-badge warning">Pending Review</span>`;
-        } else if (isRejected) {
-          statusBadge = `<span class="camp-badge danger">Rejected</span>`;
-        } else if (!camp.is_active) {
-          statusBadge = `<span class="camp-badge paused">Paused</span>`;
-        }
 
-        let creditsAllocatedText = '';
-        if (camp.target_audience && camp.target_audience.includes('credits_allocated')) {
-          try {
-            const parsed = JSON.parse(camp.target_audience);
-            if (parsed.credits_allocated) {
-              creditsAllocatedText = ` &bull; <strong>${parsed.credits_allocated} Credits Allocated</strong>`;
-            }
-          } catch (e) {}
+        const isPending = camp.badge_text === 'Pending Review' || (camp.target_audience && camp.target_audience.includes('pending_review'));
+        let statusClass = 'active';
+        let statusLabel = 'Active';
+        if (isPending) {
+          statusClass = 'pending';
+          statusLabel = 'Pending';
+        } else if (!camp.is_active) {
+          statusClass = 'paused';
+          statusLabel = 'Paused';
         }
 
         const image = camp.banner_image_url || 'assets/patent_ad_creative.jpg';
         const title = camp.headline || camp.title || 'In-Feed Ad Placement';
         const targetUrl = camp.target_url || 'https://womensipalliance.com';
 
-        const item = document.createElement('div');
-        item.className = 'campaign-item';
-        item.id = `camp-card-${id}`;
-        item.innerHTML = `
-          <a href="analytics.html?id=${id}" class="camp-creative-thumb" title="Open full-page analytics">
-            <img id="img-${id}" src="${image}" alt="${title}" onerror="this.src='assets/patent_ad_creative.jpg'">
-            <span class="thumb-zoom-badge">16:9 Banner</span>
-          </a>
-
-          <div class="camp-info">
-            <div class="camp-title-row">
-              ${statusBadge}
-              <span style="font-size: 0.72rem; color: var(--text-secondary); font-weight: 600;">Feed Native</span>
-              <h4>${title}</h4>
-            </div>
-            <p class="camp-meta-text" id="meta-${id}">
-              ${isPending 
-                ? `Under administrative review &bull; Awaiting approval to launch live into feed${creditsAllocatedText}`
-                : `Injected after every 4th feed card &bull; <strong id="imp-${id}">${impressions.toLocaleString()}</strong> impressions &bull; <strong id="clk-${id}">${clicks.toLocaleString()}</strong> clicks (<span id="ctr-${id}">${ctr}</span> CTR)${creditsAllocatedText}`
-              }
-            </p>
-            <div>
-              <a href="${targetUrl}" target="_blank" rel="noopener noreferrer" class="camp-dest-link">
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg>
-                <span>${targetUrl}</span>
-                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path><polyline points="15 3 21 3 21 9"></polyline><line x1="10" y1="14" x2="21" y2="3"></line></svg>
-              </a>
-            </div>
-          </div>
-
-          <div class="camp-actions">
-            <a href="analytics.html?id=${id}" class="camp-btn secondary">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 20V10"></path><path d="M12 20V4"></path><path d="M6 20v-6"></path></svg>
-              <span>Analytics</span>
-            </a>
-            <a href="edit-ad.html?id=${id}" class="camp-btn secondary">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
-              <span>Edit Ad</span>
-            </a>
-          </div>
+        return `
+          <tr id="camp-card-${id}">
+            <td>
+              <div class="camp-cell-brand">
+                <img id="img-${id}" class="camp-thumb" src="${image}" alt="${title}" onerror="this.src='assets/patent_ad_creative.jpg'">
+                <div style="min-width: 0;">
+                  <div class="camp-name">${title}</div>
+                  <div class="camp-url">${targetUrl}</div>
+                </div>
+              </div>
+            </td>
+            <td style="font-weight: 600; font-variant-numeric: tabular-nums;" id="imp-${id}">${impressions.toLocaleString()}</td>
+            <td style="font-weight: 600; color: #059669; font-variant-numeric: tabular-nums;" id="ctr-${id}">${ctr} <span style="color: #a1a1aa; font-weight: 500;" id="clk-${id}">(${clicks})</span></td>
+            <td><span class="status-text ${statusClass}">${statusLabel}</span></td>
+            <td>
+              <div class="row-actions">
+                <a href="analytics.html?id=${id}" class="row-action-btn" title="Analytics">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 20V10"></path><path d="M12 20V4"></path><path d="M6 20v-6"></path></svg>
+                </a>
+                <a href="edit-ad.html?id=${id}" class="row-action-btn" title="Edit Ad">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                </a>
+              </div>
+            </td>
+          </tr>
         `;
-        container.appendChild(item);
-      });
+      }).join('');
+
+      container.innerHTML = `
+        <table class="campaigns-table">
+          <thead>
+            <tr>
+              <th>Campaign</th>
+              <th>Impressions</th>
+              <th>CTR</th>
+              <th>Status</th>
+              <th style="text-align: right;">Actions</th>
+            </tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      `;
     }
 
     function updateAggregateKPIs(campaigns) {
       let totalImp = 0;
       let totalClicks = 0;
+      const list = Array.isArray(campaigns) ? campaigns : [];
 
-      if (Array.isArray(campaigns)) {
-        campaigns.forEach(c => {
-          totalImp += Number(c.impressions_count || 0);
-          totalClicks += Number(c.clicks_count || 0);
-        });
-      }
+      list.forEach(c => {
+        totalImp += Number(c.impressions_count || 0);
+        totalClicks += Number(c.clicks_count || 0);
+      });
 
       const avgCtr = totalImp > 0 ? ((totalClicks / totalImp) * 100).toFixed(2) + '%' : '0.00%';
 
-      const impElem = document.getElementById('stat-total-impressions');
-      const ctrElem = document.getElementById('stat-avg-ctr');
-      const clicksSub = document.getElementById('stat-clicks-sub');
-      const impSub = document.getElementById('stat-imp-sub');
+      document.getElementById('stat-total-impressions').textContent = totalImp.toLocaleString();
+      document.getElementById('chart-tooltip-pill').textContent = `${totalImp.toLocaleString()} Impressions`;
+      document.getElementById('stat-avg-ctr').textContent = avgCtr;
+      document.getElementById('stat-clicks-sub').textContent = totalClicks > 0 ? `${totalClicks.toLocaleString()} clicks captured` : '0 clicks captured';
+      document.getElementById('stat-imp-sub').textContent = totalImp > 0 ? 'Live delivered from WIPA feed' : 'No feed delivery yet';
+      document.getElementById('stat-campaign-count').textContent = String(list.length);
 
-      if (impElem) impElem.textContent = totalImp.toLocaleString();
-      if (ctrElem) ctrElem.textContent = avgCtr;
-      if (clicksSub) clicksSub.textContent = totalClicks > 0 ? `${totalClicks.toLocaleString()} Total clicks captured` : '0 clicks captured';
-      if (impSub) impSub.textContent = totalImp > 0 ? 'Live delivered from WIPA feed' : 'No feed delivery yet';
-
-      // Update Credits display (No currency)
-      const isPartner = (auth.name === 'Global Tech' && auth.mode === 'partner');
-      const credits = isPartner ? 50 : Number(localStorage.getItem(`wipa_credits_${auth.name}`) || 0);
-      const credElem = document.getElementById('stat-credits');
-      const credSub = document.getElementById('stat-credits-sub');
-      const credStatus = document.getElementById('stat-credits-status');
-      
-      if (credElem) credElem.textContent = credits;
-      if (credSub) credSub.textContent = credits > 0 ? `${credits} Credits available` : '0 Credits available';
-      if (credStatus) {
-        credStatus.textContent = isPartner ? 'Partner Active' : (credits > 0 ? 'Active' : '0 Balance');
-        credStatus.className = 'stat-badge ' + (credits > 0 || isPartner ? 'active' : '');
-      }
+      const credits = Number(localStorage.getItem(`wipa_credits_${auth.name}`) || 0);
+      document.getElementById('stat-credits').textContent = credits;
+      document.getElementById('stat-credits-sub').textContent = credits > 0 ? `${credits} Credits available` : '0 Credits available';
+      document.getElementById('stat-credits-status').textContent = credits > 0 ? 'Active' : '+ Top up';
     }
 
-    // 3. Initialize & Listen for Realtime Metrics Updates
     loadCampaigns().then(() => {
       if (Array.isArray(currentCampaigns) && currentCampaigns.length > 0) {
         currentCampaigns.forEach(camp => {
-          subscribeToCampaignMetrics(camp.id, (fresh) => {
-            const impSpan = document.getElementById(`imp-${camp.id}`);
-            const clkSpan = document.getElementById(`clk-${camp.id}`);
-            const ctrSpan = document.getElementById(`ctr-${camp.id}`);
-            const imgEl = document.getElementById(`img-${camp.id}`);
-
-            if (impSpan && fresh.impressions_count !== undefined) {
-              impSpan.textContent = Number(fresh.impressions_count).toLocaleString();
-            }
-            if (clkSpan && fresh.clicks_count !== undefined) {
-              clkSpan.textContent = Number(fresh.clicks_count).toLocaleString();
-            }
-            if (ctrSpan && fresh.impressions_count > 0) {
-              ctrSpan.textContent = ((fresh.clicks_count / fresh.impressions_count) * 100).toFixed(2) + '%';
-            }
-            if (imgEl && fresh.banner_image_url) {
-              imgEl.src = fresh.banner_image_url;
-            }
-
-            const idx = currentCampaigns.findIndex(c => c.id === camp.id);
-            if (idx >= 0) {
-              currentCampaigns[idx] = Object.assign(currentCampaigns[idx], fresh);
-              updateAggregateKPIs(currentCampaigns);
-            }
-          });
+          if (typeof subscribeToCampaignMetrics === 'function') {
+            subscribeToCampaignMetrics(camp.id, (fresh) => {
+              const idx = currentCampaigns.findIndex(c => c.id === camp.id);
+              if (idx >= 0) {
+                currentCampaigns[idx] = Object.assign(currentCampaigns[idx], fresh);
+                renderCampaigns(currentCampaigns);
+                updateAggregateKPIs(currentCampaigns);
+              }
+            });
+          }
         });
       }
     });
