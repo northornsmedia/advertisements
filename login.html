@@ -1,10 +1,12 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Log in | WIPA Ads</title>
-  <meta name="description" content="Sign in or create an account for WIPA ADS. Manage in-feed campaigns and ad credits.">
+  <meta name="description"
+    content="Sign in or create an account for WIPA ADS. Manage in-feed campaigns and ad credits.">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="assets/supabase-config.js?v=20261215_aws_v1"></script>
   <script src="assets/countries.js?v=20261215_v1"></script>
@@ -22,10 +24,12 @@
       --btn-dark-hover: #2c2e33;
       --btn-light: #f4f4f5;
       --btn-light-hover: #e4e4e7;
-      --font-sans: -apple-system, BlinkMacSystemFont, "Inter", "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif;
     }
 
-    *, *::before, *::after {
+    *,
+    *::before,
+    *::after {
       margin: 0;
       padding: 0;
       box-sizing: border-box;
@@ -37,6 +41,7 @@
       font-family: var(--font-sans);
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
+      letter-spacing: -0.022em;
       min-height: 100vh;
       display: flex;
       flex-direction: column;
@@ -658,6 +663,7 @@
     }
   </style>
 </head>
+
 <body>
 
   <a href="index.html" class="top-pill">
@@ -689,16 +695,20 @@
           <div class="field-group">
             <label class="field-label" for="login-username">Email</label>
             <div class="field-wrap">
-              <input type="text" id="login-username" class="field-input" placeholder="counsel@lawfirm.com" required autocomplete="email">
+              <input type="text" id="login-username" class="field-input" placeholder="counsel@lawfirm.com" required
+                autocomplete="email">
             </div>
           </div>
 
           <div class="field-group">
             <label class="field-label" for="login-password">Password</label>
             <div class="field-wrap">
-              <input type="password" id="login-password" class="field-input" placeholder="Enter password" required autocomplete="current-password">
-              <button type="button" class="eye-toggle" aria-label="Toggle password visibility" onclick="togglePassword('login-password', this)">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <input type="password" id="login-password" class="field-input" placeholder="Enter password" required
+                autocomplete="current-password">
+              <button type="button" class="eye-toggle" aria-label="Toggle password visibility"
+                onclick="togglePassword('login-password', this)">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                  stroke-linecap="round" stroke-linejoin="round">
                   <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
                   <circle cx="12" cy="12" r="3"></circle>
                 </svg>
@@ -710,7 +720,9 @@
             <label class="remember-label">
               <input type="checkbox" checked> Remember me
             </label>
-            <a href="#" class="forgot-link" onclick="alert('Please reset password via main platform portal platform.womensipalliance.com'); return false;">Forgot password?</a>
+            <a href="#" class="forgot-link"
+              onclick="alert('Please reset password via main platform portal platform.womensipalliance.com'); return false;">Forgot
+              password?</a>
           </div>
 
           <button type="submit" class="btn-pill btn-primary" id="btn-login-submit">
@@ -723,34 +735,41 @@
           <div class="field-group">
             <label class="field-label" for="signup-person-name">Full Name</label>
             <div class="field-wrap">
-              <input type="text" id="signup-person-name" class="field-input" placeholder="Sarah Jenkins" required autocomplete="name">
+              <input type="text" id="signup-person-name" class="field-input" placeholder="Sarah Jenkins" required
+                autocomplete="name">
             </div>
           </div>
 
           <div class="field-group">
             <label class="field-label" for="signup-name">Company / Law Firm</label>
             <div class="field-wrap">
-              <input type="text" id="signup-name" class="field-input" placeholder="Sterling & Partners IP" required autocomplete="organization">
+              <input type="text" id="signup-name" class="field-input" placeholder="Sterling & Partners IP" required
+                autocomplete="organization">
             </div>
           </div>
 
           <div class="field-group">
             <label class="field-label" for="signup-phone">Mobile Number</label>
             <div class="phone-row" id="country-picker-wrap">
-              <button type="button" class="country-btn" id="country-picker-btn" onclick="toggleCountryDropdown(event)" aria-haspopup="listbox" aria-expanded="false">
+              <button type="button" class="country-btn" id="country-picker-btn" onclick="toggleCountryDropdown(event)"
+                aria-haspopup="listbox" aria-expanded="false">
                 <img id="selected-country-flag" class="country-flag" src="https://flagcdn.com/w40/gb.png" alt="GB">
                 <span id="selected-country-dial">+44</span>
-                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <polyline points="6 9 12 15 18 9"></polyline>
                 </svg>
               </button>
               <div class="field-wrap" style="flex: 1;">
-                <input type="tel" id="signup-phone" class="field-input" placeholder="7700 900077" required autocomplete="tel-national">
+                <input type="tel" id="signup-phone" class="field-input" placeholder="7700 900077" required
+                  autocomplete="tel-national">
               </div>
 
               <div class="country-dropdown" id="country-dropdown" role="listbox">
                 <div class="country-search-wrap">
-                  <input type="text" id="country-search" class="country-search-input" placeholder="Search country or code (e.g. India, +91)..." oninput="filterCountries(this.value)" autocomplete="off">
+                  <input type="text" id="country-search" class="country-search-input"
+                    placeholder="Search country or code (e.g. India, +91)..." oninput="filterCountries(this.value)"
+                    autocomplete="off">
                 </div>
                 <div class="country-list" id="country-list"></div>
               </div>
@@ -760,8 +779,10 @@
           <div class="field-group">
             <label class="field-label" for="signup-email">Verify your Email</label>
             <div class="field-wrap">
-              <input type="email" id="signup-email" class="field-input" style="padding-right: 88px;" placeholder="counsel@firm.com" required autocomplete="email" oninput="onSignupEmailChange()">
-              <button type="button" class="verify-inline-btn" id="btn-verify-email" onclick="sendEmailOtp()">Verify</button>
+              <input type="email" id="signup-email" class="field-input" style="padding-right: 88px;"
+                placeholder="counsel@firm.com" required autocomplete="email" oninput="onSignupEmailChange()">
+              <button type="button" class="verify-inline-btn" id="btn-verify-email"
+                onclick="sendEmailOtp()">Verify</button>
               <span class="verified-pill" id="email-verified-pill" style="display: none;">&#10003; Verified</span>
             </div>
 
@@ -771,10 +792,12 @@
             </div>
 
             <div class="otp-box" id="otp-box">
-              <div style="font-size: 11.5px; color: #71717a;">Enter 6-digit code sent from <strong style="color:#18181b;">advertisements@womensipalliance.com</strong></div>
+              <div style="font-size: 11.5px; color: #71717a;">Enter 6-digit code sent from <strong
+                  style="color:#18181b;">advertisements@womensipalliance.com</strong></div>
               <div class="otp-row">
                 <div class="otp-digits" id="otp-digits">
-                  <input type="text" class="otp-digit" maxlength="1" inputmode="numeric" autocomplete="one-time-code" aria-label="Digit 1">
+                  <input type="text" class="otp-digit" maxlength="1" inputmode="numeric" autocomplete="one-time-code"
+                    aria-label="Digit 1">
                   <input type="text" class="otp-digit" maxlength="1" inputmode="numeric" aria-label="Digit 2">
                   <input type="text" class="otp-digit" maxlength="1" inputmode="numeric" aria-label="Digit 3">
                   <input type="text" class="otp-digit" maxlength="1" inputmode="numeric" aria-label="Digit 4">
@@ -782,7 +805,8 @@
                   <input type="text" class="otp-digit" maxlength="1" inputmode="numeric" aria-label="Digit 6">
                 </div>
                 <input type="hidden" id="signup-otp" value="">
-                <button type="button" class="otp-confirm-btn" id="btn-confirm-otp" onclick="confirmEmailOtp()">Confirm</button>
+                <button type="button" class="otp-confirm-btn" id="btn-confirm-otp"
+                  onclick="confirmEmailOtp()">Confirm</button>
               </div>
               <div class="otp-meta">
                 <span id="otp-status-text">Expires in 10 minutes</span>
@@ -794,9 +818,12 @@
           <div class="field-group" style="margin-bottom: 26px;">
             <label class="field-label" for="signup-password">Password</label>
             <div class="field-wrap">
-              <input type="password" id="signup-password" class="field-input" placeholder="At least 6 characters" required autocomplete="new-password">
-              <button type="button" class="eye-toggle" aria-label="Toggle password visibility" onclick="togglePassword('signup-password', this)">
-                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <input type="password" id="signup-password" class="field-input" placeholder="At least 6 characters"
+                required autocomplete="new-password">
+              <button type="button" class="eye-toggle" aria-label="Toggle password visibility"
+                onclick="togglePassword('signup-password', this)">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                  stroke-linecap="round" stroke-linejoin="round">
                   <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
                   <circle cx="12" cy="12" r="3"></circle>
                 </svg>
@@ -830,10 +857,10 @@
       const q = query.trim().toLowerCase();
       const filtered = q
         ? window.WIPA_COUNTRIES.filter(c =>
-            c.name.toLowerCase().includes(q) ||
-            c.dial.toLowerCase().includes(q) ||
-            c.code.toLowerCase().includes(q)
-          )
+          c.name.toLowerCase().includes(q) ||
+          c.dial.toLowerCase().includes(q) ||
+          c.code.toLowerCase().includes(q)
+        )
         : window.WIPA_COUNTRIES;
 
       if (filtered.length === 0) {
@@ -1248,4 +1275,5 @@
     }
   </script>
 </body>
+
 </html>
