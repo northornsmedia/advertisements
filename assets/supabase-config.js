@@ -1,11 +1,13 @@
 /**
  * WIPA ADS - Supabase Live Database Configuration & Client Helper
- * Connects directly to WIPA's production database (bepavczocyvaegkfxtvd.supabase.co)
+ * Connects directly to WIPA's AWS production gateway (platform.womensipalliance.com)
  */
 
 const WIPA_SUPABASE_CONFIG = {
-  url: 'https://bepavczocyvaegkfxtvd.supabase.co',
-  anonKey: (typeof window !== 'undefined' && window.__SUPABASE_ANON_KEY__) ? window.__SUPABASE_ANON_KEY__ : '',
+  url: 'https://platform.womensipalliance.com',
+  anonKey: (typeof window !== 'undefined' && window.__SUPABASE_ANON_KEY__)
+    ? window.__SUPABASE_ANON_KEY__
+    : 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6InN1cGFiYXNlIiwiaWF0IjoxNzk2MDM4NzUzLCJleHAiOjIxMTEzOTg3NTN9.HraGg27_4FR56FUMuDwd0e62jnPcgWSeNPBBTsEwH40',
   demoCampaignId: '0e4d082e-90e6-4453-a700-28e603dd87c6',
   demoSecondaryId: '2d4e9c89-9ee8-4c1b-b34d-f9d8ff728e4f'
 };

@@ -64,7 +64,15 @@ const handler = (req, res) => {
   try {
     const parsedUrl = new URL(req.url, `http://${req.headers.host || 'localhost:3344'}`);
     
-    // API endpoint routing for Supabase campaigns integration
+    // API endpoint routing for AWS Auth & Campaigns integration
+    if (parsedUrl.pathname === '/api/auth' || parsedUrl.pathname.startsWith('/api/auth/')) {
+      try {
+        delete require.cache[require.resolve('./api/auth.js')];
+      } catch (e) {}
+      const authHandler = require('./api/auth.js');
+      return authHandler(req, res);
+    }
+
     if (parsedUrl.pathname === '/api/campaigns' || parsedUrl.pathname.startsWith('/api/campaigns/')) {
       try {
         delete require.cache[require.resolve('./api/campaigns.js')];

@@ -436,6 +436,37 @@
       submitBtn.textContent = 'Signing in...';
 
       try {
+        // 2. Authenticate against AWS Auth (/api/auth)
+        if (user.includes('@')) {
+          const authRes = await fetch('/api/auth', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              action: 'login',
+              email: user,
+              password: pass
+            })
+          });
+
+          const authData = await authRes.json().catch(() => ({}));
+          if (authRes.ok && authData.user) {
+            const finalName = authData.user.name || user.split('@')[0];
+            sessionStorage.setItem('wipa_auth_name', finalName);
+            sessionStorage.setItem('wipa_auth_email', authData.user.email || user);
+            sessionStorage.setItem('wipa_user_id', authData.user.id || '');
+            sessionStorage.setItem('wipa_auth_mode', 'live');
+
+            applyPendingCredits(finalName);
+            window.location.href = 'dashboard.html';
+            return;
+          }
+
+          if (authRes.status === 401 || authRes.status === 400) {
+            throw new Error(authData.error || 'Invalid email or password.');
+          }
+        }
+
+        // 3. Fallback: direct client auth if /api/auth is unavailable
         const sb = getSupabaseClient();
         if (sb && user.includes('@')) {
           const { data, error } = await sb.auth.signInWithPassword({
@@ -468,26 +499,7 @@
           }
         }
 
-        // Check registered account records by email or company name
-        const localKey = `wipa_account_${user.toLowerCase()}`;
-        const rawSaved = localStorage.getItem(localKey);
-        if (rawSaved) {
-          try {
-            const acc = JSON.parse(rawSaved);
-            if (acc.pass === pass) {
-              const finalName = acc.name || user;
-              sessionStorage.setItem('wipa_auth_name', finalName);
-              sessionStorage.setItem('wipa_auth_email', acc.email || '');
-              sessionStorage.setItem('wipa_auth_mode', 'live');
-
-              applyPendingCredits(finalName);
-              window.location.href = 'dashboard.html';
-              return;
-            }
-          } catch (e) {}
-        }
-
-        throw new Error('Invalid credentials. Please check your username/email and password.');
+        throw new Error('Invalid credentials. Please check your email and password.');
       } catch (err) {
         errorMsg.textContent = err.message || 'Invalid credentials. Please check your email and password.';
         errorMsg.style.display = 'block';
@@ -521,39 +533,26 @@
       submitBtn.textContent = 'Creating account...';
 
       try {
-        // Save local account credential record
-        const accRecord = { name, email, pass };
-        localStorage.setItem(`wipa_account_${email.toLowerCase()}`, JSON.stringify(accRecord));
-        if (name) {
-          localStorage.setItem(`wipa_account_${name.toLowerCase()}`, JSON.stringify(accRecord));
+        const authRes = await fetch('/api/auth', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'signup',
+            name,
+            email,
+            password: pass
+          })
+        });
+
+        const authData = await authRes.json().catch(() => ({}));
+        if (!authRes.ok || !authData.user) {
+          throw new Error(authData.error || 'Registration failed. Please try again.');
         }
 
-        const sb = getSupabaseClient();
-        if (sb) {
-          const { data, error } = await sb.auth.signUp({
-            email: email,
-            password: pass,
-            options: {
-              data: { full_name: name }
-            }
-          });
-
-          if (!error && data && data.user) {
-            const finalName = name || email.split('@')[0];
-            sessionStorage.setItem('wipa_auth_name', finalName);
-            sessionStorage.setItem('wipa_auth_email', email);
-            sessionStorage.setItem('wipa_user_id', data.user.id);
-            sessionStorage.setItem('wipa_auth_mode', 'live');
-
-            applyPendingCredits(finalName);
-            window.location.href = 'dashboard.html';
-            return;
-          }
-        }
-
-        const finalName = name || email.split('@')[0] || 'Advertiser';
+        const finalName = authData.user.name || name || email.split('@')[0];
         sessionStorage.setItem('wipa_auth_name', finalName);
-        sessionStorage.setItem('wipa_auth_email', email);
+        sessionStorage.setItem('wipa_auth_email', authData.user.email || email);
+        sessionStorage.setItem('wipa_user_id', authData.user.id || '');
         sessionStorage.setItem('wipa_auth_mode', 'live');
 
         applyPendingCredits(finalName);
