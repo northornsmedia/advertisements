@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Settings | WIPA Ads</title>
+  <meta name="description" content="Manage your WIPA Ads advertiser account and verification.">
+  <script src="assets/supabase-config.js?v=20261215_aws_v1"></script>
+  <style>
+    :root {
+      --shell-bg: #1c1d21;
+      --canvas-bg: #ffffff;
+      --text: #18181b;
+      --text-muted: #71717a;
+      --text-subtle: #a1a1aa;
+      --line: #d4d4d8;
+      --line-focus: #18181b;
+      --surface-soft: #f4f4f5;
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    }
+
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: var(--shell-bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      letter-spacing: -0.022em;
+      min-height: 100vh;
+      display: flex;
+    }
+
+    .sidebar {
+      width: 78px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 22px 0;
+      color: #a1a1aa;
+    }
+
+    .sidebar-logo {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: #f5f0de;
+      color: #18181b;
+      display: grid;
+      place-items: center;
+      text-decoration: none;
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: -0.04em;
+    }
+
+    .sidebar-nav {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      margin-top: 28px;
+      margin-bottom: auto;
+    }
+
+    .side-link {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      color: #8e9099;
+      text-decoration: none;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      transition: color 0.15s ease, background 0.15s ease;
+    }
+
+    .side-link:hover,
+    .side-link.active {
+      color: #ffffff;
+      background: #2b2d33;
+    }
+
+    .main-canvas {
+      flex: 1;
+      min-width: 0;
+      background: var(--canvas-bg);
+      margin: 12px 12px 12px 0;
+      border-radius: 28px;
+      padding: 26px 34px 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+    }
+
+    .canvas-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .page-title {
+      font-size: 24px;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      color: var(--text);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .back-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--surface-soft);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 9999px;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .back-pill:hover {
+      background: #e4e4e7;
+    }
+
+    .settings-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+      align-items: start;
+    }
+
+    .panel-card {
+      background: #f8f9fa;
+      border-radius: 22px;
+      padding: 26px 28px;
+    }
+
+    .panel-card.verify-card {
+      background: #e8f1fd;
+    }
+
+    .panel-title {
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+
+    .panel-sub {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 24px;
+      line-height: 1.45;
+    }
+
+    .field-group {
+      margin-bottom: 20px;
+    }
+
+    .field-label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .field-input {
+      width: 100%;
+      border: none;
+      border-bottom: 1.5px solid var(--line);
+      background: transparent;
+      padding: 8px 0 9px;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text);
+      font-family: var(--font-sans);
+      outline: none;
+      border-radius: 0;
+      transition: border-color 0.2s ease;
+    }
+
+    .field-input:focus {
+      border-bottom-color: var(--line-focus);
+    }
+
+    .field-input:disabled {
+      color: var(--text-muted);
+      cursor: not-allowed;
+    }
+
+    .btn-dark-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: #1c1d21;
+      color: #ffffff;
+      border: none;
+      border-radius: 9999px;
+      padding: 12px 24px;
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .btn-dark-pill:hover:not(:disabled) {
+      background: #2c2e33;
+    }
+
+    .btn-dark-pill:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .status-inline {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 700;
+      margin-bottom: 18px;
+    }
+
+    .status-inline.unverified { color: #d97706; }
+    .status-inline.pending { color: #2563eb; }
+    .status-inline.verified { color: #059669; }
+
+    .feedback-inline {
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-top: 12px;
+      min-height: 18px;
+    }
+
+    .feedback-inline.ok { color: #059669; }
+    .feedback-inline.err { color: #dc2626; }
+
+    @media (max-width: 900px) {
+      .settings-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 720px) {
+      body {
+        flex-direction: column;
+      }
+
+      .sidebar {
+        width: 100%;
+        flex-direction: row;
+        padding: 12px 18px;
+      }
+
+      .sidebar-nav {
+        flex-direction: row;
+        margin: 0;
+        gap: 6px;
+      }
+
+      .main-canvas {
+        margin: 0;
+        border-radius: 24px 24px 0 0;
+        padding: 20px 16px 28px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <aside class="sidebar">
+    <a href="index.html" class="sidebar-logo" title="WIPA Ads Home">W</a>
+
+    <nav class="sidebar-nav" aria-label="Dashboard Navigation">
+      <a href="dashboard.html" class="side-link" title="Overview">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+          <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+          <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+          <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+        </svg>
+      </a>
+
+      <a href="buy-credits.html" class="side-link" title="Buy Credits">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+          <line x1="2" y1="10" x2="22" y2="10"></line>
+        </svg>
+      </a>
+
+      <a href="edit-ad.html?new=1" class="side-link" title="Create New Ad">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="18" y1="20" x2="18" y2="10"></line>
+          <line x1="12" y1="20" x2="12" y2="4"></line>
+          <line x1="6" y1="20" x2="6" y2="14"></line>
+        </svg>
+      </a>
+
+      <a href="settings.html" class="side-link active" title="Account Settings">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+      </a>
+    </nav>
+
+    <button type="button" class="side-link" title="Sign Out" onclick="signOutUser()">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+        <polyline points="16 17 21 12 16 7"></polyline>
+        <line x1="21" y1="12" x2="9" y2="12"></line>
+      </svg>
+    </button>
+  </aside>
+
+  <main class="main-canvas">
+    <header class="canvas-header">
+      <h1 class="page-title">Account Settings</h1>
+      <div class="header-actions">
+        <a href="dashboard.html" class="back-pill">&larr; Back to Overview</a>
+      </div>
+    </header>
+
+    <section class="settings-grid">
+      <!-- Account Details -->
+      <form class="panel-card" onsubmit="saveProfile(event)">
+        <h2 class="panel-title">Advertiser Profile</h2>
+        <p class="panel-sub">Details used for your WIPA Ads campaigns and billing.</p>
+
+        <div class="field-group">
+          <label class="field-label" for="set-person-name">Full Name</label>
+          <input type="text" id="set-person-name" class="field-input" placeholder="Full Name" required>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="set-company-name">Company / Law Firm</label>
+          <input type="text" id="set-company-name" class="field-input" placeholder="Company Name" required>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="set-email">Verified Work Email</label>
+          <input type="email" id="set-email" class="field-input" disabled>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="set-phone">Mobile Number</label>
+          <input type="tel" id="set-phone" class="field-input" placeholder="+44 7700 900077">
+        </div>
+
+        <button type="submit" class="btn-dark-pill" id="btn-save-profile">Save Changes</button>
+        <div class="feedback-inline" id="profile-feedback"></div>
+      </form>
+
+      <!-- Account Verification -->
+      <form class="panel-card verify-card" id="verify" onsubmit="submitVerification(event)">
+        <h2 class="panel-title">Account Verification</h2>
+        <p class="panel-sub">Verify your advertiser account to unlock instant in-feed ad delivery across WIPA.</p>
+
+        <div class="status-inline unverified" id="verify-status-label">
+          <span>&#9679;</span>
+          <span id="verify-status-text">Unverified Account</span>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="ver-website">Company / Firm Website</label>
+          <input type="url" id="ver-website" class="field-input" placeholder="https://yourfirm.com" required>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="ver-reg">Business / Bar Registration ID</label>
+          <input type="text" id="ver-reg" class="field-input" placeholder="e.g. UK-982341 or Bar ID" required>
+        </div>
+
+        <button type="submit" class="btn-dark-pill" id="btn-verify-account">Verify Your Account</button>
+        <div class="feedback-inline" id="verify-feedback"></div>
+      </form>
+    </section>
+  </main>
+
+  <script>
+    const auth = getWipaAuth();
+    if (!auth || !auth.name) {
+      window.location.replace('login.html');
+    }
+
+    const userEmail = (auth.email || '').trim().toLowerCase();
+
+    function signOutUser() {
+      clearWipaAuth();
+      window.location.href = 'login.html';
+    }
+
+    function applyVerificationUI(accountVerified, verificationStatus) {
+      const label = document.getElementById('verify-status-label');
+      const text = document.getElementById('verify-status-text');
+      const btn = document.getElementById('btn-verify-account');
+
+      if (accountVerified || verificationStatus === 'verified') {
+        label.className = 'status-inline verified';
+        text.textContent = 'Verified Advertiser';
+        btn.textContent = 'Account Verified';
+        btn.disabled = true;
+      } else if (verificationStatus === 'pending') {
+        label.className = 'status-inline pending';
+        text.textContent = 'Verification Under Review';
+        btn.textContent = 'Update Verification Details';
+        btn.disabled = false;
+      } else {
+        label.className = 'status-inline unverified';
+        text.textContent = 'Unverified Account';
+        btn.textContent = 'Verify Your Account';
+        btn.disabled = false;
+      }
+    }
+
+    async function loadProfile() {
+      document.getElementById('set-company-name').value = auth.name || '';
+      document.getElementById('set-email').value = userEmail;
+      if (!userEmail) return;
+
+      try {
+        const res = await fetch('/api/auth', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'get-profile', email: userEmail })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.profile) {
+          const p = data.profile;
+          document.getElementById('set-person-name').value = p.personName || '';
+          document.getElementById('set-company-name').value = p.companyName || auth.name;
+          document.getElementById('set-email').value = p.email || userEmail;
+          document.getElementById('set-phone').value = p.phone || '';
+          document.getElementById('ver-website').value = p.websiteUrl || '';
+          document.getElementById('ver-reg').value = p.registrationNumber || '';
+          applyVerificationUI(p.accountVerified, p.verificationStatus);
+        }
+      } catch (e) {}
+    }
+
+    async function saveProfile(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btn-save-profile');
+      const fb = document.getElementById('profile-feedback');
+      fb.textContent = '';
+
+      const personName = document.getElementById('set-person-name').value.trim();
+      const companyName = document.getElementById('set-company-name').value.trim();
+      const phone = document.getElementById('set-phone').value.trim();
+
+      btn.disabled = true;
+      btn.textContent = 'Saving...';
+
+      try {
+        const res = await fetch('/api/auth', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'update-profile',
+            email: userEmail,
+            personName,
+            companyName,
+            phone
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || 'Could not save profile.');
+
+        if (companyName) sessionStorage.setItem('wipa_auth_name', companyName);
+        fb.className = 'feedback-inline ok';
+        fb.textContent = 'Profile updated.';
+      } catch (err) {
+        fb.className = 'feedback-inline err';
+        fb.textContent = err.message || 'Save failed.';
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Save Changes';
+      }
+    }
+
+    async function submitVerification(e) {
+      e.preventDefault();
+      const btn = document.getElementById('btn-verify-account');
+      const fb = document.getElementById('verify-feedback');
+      fb.textContent = '';
+
+      const websiteUrl = document.getElementById('ver-website').value.trim();
+      const registrationNumber = document.getElementById('ver-reg').value.trim();
+
+      btn.disabled = true;
+      btn.textContent = 'Submitting...';
+
+      try {
+        const res = await fetch('/api/auth', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            action: 'submit-verification',
+            email: userEmail,
+            websiteUrl,
+            registrationNumber
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || 'Could not submit verification.');
+
+        applyVerificationUI(data.accountVerified, data.verificationStatus);
+        fb.className = 'feedback-inline ok';
+        fb.textContent = 'Verification submitted for review.';
+      } catch (err) {
+        fb.className = 'feedback-inline err';
+        fb.textContent = err.message || 'Submission failed.';
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    loadProfile();
+  </script>
+</body>
+</html>

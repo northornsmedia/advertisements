@@ -74,7 +74,7 @@ function verifyPassword(password, storedHash) {
 
 async function findAdvertiserByEmail(email) {
   const res = await fetch(
-    `${SUPABASE_URL}/rest/v1/advertiser_accounts?email=eq.${encodeURIComponent(email)}&select=id,email,person_name,company_name,password_hash`,
+    `${SUPABASE_URL}/rest/v1/advertiser_accounts?email=eq.${encodeURIComponent(email)}&select=id,email,person_name,company_name,phone,country_code,country_iso,password_hash,account_verified,verification_status,website_url,registration_number,created_at`,
     {
       headers: {
         apikey: SUPABASE_SERVICE_KEY,
@@ -326,7 +326,101 @@ module.exports = async (req, res) => {
           email: account.email,
           name: account.company_name || account.person_name || email.split('@')[0],
           personName: account.person_name,
+          accountVerified: Boolean(account.account_verified),
+          verificationStatus: account.verification_status || 'unverified',
         },
+      });
+    }
+
+    // 6. Fetch advertiser profile & verification status
+    if (action === 'get-profile') {
+      const account = await findAdvertiserByEmail(email);
+      if (!account) {
+        return sendJson(res, 404, { error: 'Advertiser account not found.' });
+      }
+      return sendJson(res, 200, {
+        success: true,
+        profile: {
+          id: account.id,
+          email: account.email,
+          personName: account.person_name,
+          companyName: account.company_name,
+          phone: account.phone || '',
+          countryCode: account.country_code || '',
+          countryIso: account.country_iso || '',
+          accountVerified: Boolean(account.account_verified),
+          verificationStatus: account.verification_status || 'unverified',
+          websiteUrl: account.website_url || '',
+          registrationNumber: account.registration_number || '',
+          createdAt: account.created_at,
+        },
+      });
+    }
+
+    // 7. Update advertiser profile
+    if (action === 'update-profile') {
+      const personName = (body.personName || '').trim();
+      const companyName = (body.companyName || '').trim();
+      const phone = (body.phone || '').trim();
+
+      const patchRes = await fetch(
+        `${SUPABASE_URL}/rest/v1/advertiser_accounts?email=eq.${encodeURIComponent(email)}`,
+        {
+          method: 'PATCH',
+          headers: {
+            apikey: SUPABASE_SERVICE_KEY,
+            Authorization: `Bearer ${SUPABASE_SERVICE_KEY}`,
+            'Content-Type': 'application/json',
+            Prefer: 'return=representation',
+          },
+          body: JSON.stringify({
+            ...(personName ? { person_name: personName } : {}),
+            ...(companyName ? { company_name: companyName } : {}),
+            ...(phone ? { phone } : {}),
+            updated_at: new Date().toISOString(),
+          }),
+        }
+      );
+
+      const updated = await patchRes.json().catch(() => []);
+      if (!patchRes.ok || !Array.isArray(updated) || updated.length === 0) {
+        return sendJson(res, patchRes.status || 500, { error: 'Could not update profile.' });
+      }
+      return sendJson(res, 200, { success: true, profile: updated[0] });
+    }
+
+    // 8. Submit advertiser account verification
+    if (action === 'submit-verification') {
+      const websiteUrl = (body.websiteUrl || '').trim();
+      const registrationNumber = (body.registrationNumber || '').trim();
+
+      const patchRes = await fetch(
+        `${SUPABASE_URL}/rest/v1/advertiser_accounts?email=eq.${encodeURIComponent(email)}`,
+        {
+          method: 'PATCH',
+          headers: {
+            apikey: SUPABASE_SERVICE_KEY,
+            Authorization: `Bearer ${SUPABASE_SERVICE_KEY}`,
+            'Content-Type': 'application/json',
+            Prefer: 'return=representation',
+          },
+          body: JSON.stringify({
+            website_url: websiteUrl,
+            registration_number: registrationNumber,
+            verification_status: 'pending',
+            updated_at: new Date().toISOString(),
+          }),
+        }
+      );
+
+      const updated = await patchRes.json().catch(() => []);
+      if (!patchRes.ok || !Array.isArray(updated) || updated.length === 0) {
+        return sendJson(res, patchRes.status || 500, { error: 'Could not submit verification.' });
+      }
+      return sendJson(res, 200, {
+        success: true,
+        verificationStatus: updated[0].verification_status || 'pending',
+        accountVerified: Boolean(updated[0].account_verified),
       });
     }
 

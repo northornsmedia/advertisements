@@ -770,12 +770,11 @@
         </svg>
       </a>
 
-      <a href="how-it-works.html" class="side-link" title="Specs & Cadence">
+      <a href="settings.html" class="side-link" title="Account Settings">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
           stroke-linecap="round" stroke-linejoin="round">
-          <path
-            d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z">
-          </path>
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
         </svg>
       </a>
     </nav>
@@ -817,19 +816,14 @@
           </svg>
         </a>
 
-        <button type="button" class="profile-pill" id="profile-pill-btn" onclick="toggleProfileMenu(event)">
+        <a href="settings.html" class="profile-pill" id="profile-pill-btn" style="text-decoration: none;" title="Account Settings">
           <span class="profile-avatar" id="dash-avatar">W</span>
           <span id="dash-greeting">Advertiser</span>
           <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
             stroke-linecap="round" stroke-linejoin="round">
-            <polyline points="6 9 12 15 18 9"></polyline>
+            <polyline points="9 18 15 12 9 6"></polyline>
           </svg>
-        </button>
-
-        <div class="profile-menu" id="profile-menu">
-          <button type="button" class="profile-menu-item" style="color: #dc2626;" onclick="signOutUser()">Sign
-            Out</button>
-        </div>
+        </a>
       </div>
     </header>
 
@@ -905,22 +899,31 @@
             </div>
           </div>
 
-          <a href="edit-ad.html?new=1" class="asset-card cream">
-            <div>
-              <div class="asset-val" id="stat-campaign-count">0</div>
-              <div class="asset-sub" id="dash-tier-tag">Registered Advertiser</div>
+        <a href="edit-ad.html?new=1" class="asset-card cream">
+          <div>
+            <div class="asset-val" id="stat-campaign-count">0</div>
+            <div class="asset-sub" id="dash-tier-tag">Registered Advertiser</div>
+          </div>
+          <div class="asset-foot">
+            <div class="asset-icon-box">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+              </svg>
             </div>
-            <div class="asset-foot">
-              <div class="asset-icon-box">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
-                  stroke-linecap="round" stroke-linejoin="round">
-                  <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
-                </svg>
-              </div>
-              <span class="asset-delta neutral">4:1 Feed</span>
-            </div>
-          </a>
+            <span class="asset-delta neutral">4:1 Feed</span>
+          </div>
+        </a>
         </div>
+    </section>
+
+    <!-- Verify Account Action Strip -->
+    <section id="verify-strip" style="background: #f8f9fa; border-radius: 18px; padding: 18px 22px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;">
+      <div>
+        <div style="font-size: 15px; font-weight: 700; color: #18181b;" id="verify-strip-title">Verify Your Account</div>
+        <div style="font-size: 12.5px; color: #71717a; margin-top: 2px;" id="verify-strip-sub">Complete business verification in Settings to unlock live ad delivery across WIPA.</div>
+      </div>
+      <a href="settings.html#verify" class="btn-dark-pill" id="verify-strip-btn">Verify Your Account &rarr;</a>
     </section>
   </main>
 
@@ -1028,6 +1031,35 @@
       document.getElementById('stat-credits-sub').textContent = credits > 0 ? `${credits} Credits available` : '0 Credits available';
       document.getElementById('stat-credits-status').textContent = credits > 0 ? 'Active' : '+ Top up';
     }
+
+    async function loadVerificationStatus() {
+      const email = (auth?.email || '').trim().toLowerCase();
+      if (!email) return;
+      try {
+        const res = await fetch('/api/auth', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'get-profile', email })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.profile) {
+          const titleEl = document.getElementById('verify-strip-title');
+          const subEl = document.getElementById('verify-strip-sub');
+          const btnEl = document.getElementById('verify-strip-btn');
+          if (data.profile.accountVerified || data.profile.verificationStatus === 'verified') {
+            titleEl.textContent = 'Verified Advertiser Account';
+            subEl.textContent = 'Your account is verified for instant in-feed delivery.';
+            btnEl.textContent = 'Account Settings';
+          } else if (data.profile.verificationStatus === 'pending') {
+            titleEl.textContent = 'Account Verification Under Review';
+            subEl.textContent = 'We are reviewing your business details. You can update them in Settings.';
+            btnEl.textContent = 'View Verification';
+          }
+        }
+      } catch (e) {}
+    }
+
+    loadVerificationStatus();
 
     loadCampaigns().then(() => {
       if (Array.isArray(currentCampaigns) && currentCampaigns.length > 0) {
