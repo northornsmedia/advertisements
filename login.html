@@ -7,6 +7,7 @@
   <meta name="description" content="Sign in or create an account for WIPA ADS. Manage in-feed campaigns and ad credits.">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="assets/supabase-config.js?v=20261215_aws_v1"></script>
+  <script src="assets/countries.js?v=20261215_v1"></script>
   <style>
     :root {
       --outer-bg: #e5e6e8;
@@ -359,6 +360,136 @@
       text-decoration: underline;
     }
 
+    /* Country code & mobile number row */
+    .phone-row {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .country-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border: none;
+      border-bottom: 1.5px solid var(--line);
+      background: transparent;
+      padding: 8px 4px 9px 0;
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--text);
+      cursor: pointer;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: border-color 0.2s ease;
+    }
+
+    .country-btn:hover,
+    .country-btn.open {
+      border-bottom-color: var(--line-focus);
+    }
+
+    .country-flag {
+      width: 20px;
+      height: 14px;
+      object-fit: cover;
+      border-radius: 2px;
+      box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08);
+      flex-shrink: 0;
+    }
+
+    .country-dropdown {
+      display: none;
+      position: absolute;
+      left: 0;
+      top: calc(100% + 6px);
+      width: 100%;
+      max-height: 240px;
+      background: #ffffff;
+      border: 1px solid #e4e4e7;
+      border-radius: 14px;
+      box-shadow: 0 18px 40px -10px rgba(0, 0, 0, 0.16);
+      z-index: 60;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .country-dropdown.open {
+      display: flex;
+    }
+
+    .country-search-wrap {
+      padding: 8px 10px;
+      border-bottom: 1px solid #f4f4f5;
+      background: #fafafa;
+    }
+
+    .country-search-input {
+      width: 100%;
+      border: 1px solid #e4e4e7;
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 12.5px;
+      font-family: var(--font-sans);
+      color: var(--text);
+      background: #ffffff;
+      outline: none;
+    }
+
+    .country-search-input:focus {
+      border-color: #18181b;
+    }
+
+    .country-list {
+      overflow-y: auto;
+      max-height: 190px;
+      padding: 4px;
+    }
+
+    .country-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 10px;
+      border: none;
+      background: transparent;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      color: var(--text);
+      text-align: left;
+    }
+
+    .country-item:hover,
+    .country-item.selected {
+      background: #f4f4f5;
+    }
+
+    .country-item-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .country-item-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .country-item-dial {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 500;
+      flex-shrink: 0;
+    }
+
     @media (max-width: 840px) {
       .auth-shell {
         grid-template-columns: 1fr;
@@ -446,9 +577,39 @@
         <!-- SIGN UP FORM -->
         <form id="signup-form" style="display: none;" onsubmit="handleSignup(event)">
           <div class="field-group">
-            <label class="field-label" for="signup-name">Full Name / Law Firm</label>
+            <label class="field-label" for="signup-person-name">Full Name</label>
             <div class="field-wrap">
-              <input type="text" id="signup-name" class="field-input" placeholder="Sterling & Partners IP" required>
+              <input type="text" id="signup-person-name" class="field-input" placeholder="Sarah Jenkins" required autocomplete="name">
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="signup-name">Company / Law Firm</label>
+            <div class="field-wrap">
+              <input type="text" id="signup-name" class="field-input" placeholder="Sterling & Partners IP" required autocomplete="organization">
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="signup-phone">Mobile Number</label>
+            <div class="phone-row" id="country-picker-wrap">
+              <button type="button" class="country-btn" id="country-picker-btn" onclick="toggleCountryDropdown(event)" aria-haspopup="listbox" aria-expanded="false">
+                <img id="selected-country-flag" class="country-flag" src="https://flagcdn.com/w40/gb.png" alt="GB">
+                <span id="selected-country-dial">+44</span>
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+              </button>
+              <div class="field-wrap" style="flex: 1;">
+                <input type="tel" id="signup-phone" class="field-input" placeholder="7700 900077" required autocomplete="tel-national">
+              </div>
+
+              <div class="country-dropdown" id="country-dropdown" role="listbox">
+                <div class="country-search-wrap">
+                  <input type="text" id="country-search" class="country-search-input" placeholder="Search country or code (e.g. India, +91)..." oninput="filterCountries(this.value)" autocomplete="off">
+                </div>
+                <div class="country-list" id="country-list"></div>
+              </div>
             </div>
           </div>
 
@@ -487,6 +648,88 @@
 
   <script>
     let currentMode = 'login';
+    let selectedCountry = { code: 'GB', name: 'United Kingdom', dial: '+44' };
+
+    function renderCountryList(query = '') {
+      const listEl = document.getElementById('country-list');
+      if (!listEl || !Array.isArray(window.WIPA_COUNTRIES)) return;
+      const q = query.trim().toLowerCase();
+      const filtered = q
+        ? window.WIPA_COUNTRIES.filter(c =>
+            c.name.toLowerCase().includes(q) ||
+            c.dial.toLowerCase().includes(q) ||
+            c.code.toLowerCase().includes(q)
+          )
+        : window.WIPA_COUNTRIES;
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = '<div style="padding:12px;text-align:center;font-size:12px;color:#71717a;">No country found</div>';
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(c => `
+        <button type="button" class="country-item ${c.code === selectedCountry.code ? 'selected' : ''}" onclick="selectCountry('${c.code}')">
+          <span class="country-item-left">
+            <img class="country-flag" src="https://flagcdn.com/w40/${c.code.toLowerCase()}.png" alt="${c.code}" loading="lazy">
+            <span class="country-item-name">${c.name}</span>
+          </span>
+          <span class="country-item-dial">${c.dial}</span>
+        </button>
+      `).join('');
+    }
+
+    function selectCountry(code) {
+      const match = (window.WIPA_COUNTRIES || []).find(c => c.code === code);
+      if (!match) return;
+      selectedCountry = match;
+      document.getElementById('selected-country-flag').src = `https://flagcdn.com/w40/${match.code.toLowerCase()}.png`;
+      document.getElementById('selected-country-flag').alt = match.code;
+      document.getElementById('selected-country-dial').textContent = match.dial;
+      closeCountryDropdown();
+    }
+
+    function toggleCountryDropdown(e) {
+      e.stopPropagation();
+      const dropdown = document.getElementById('country-dropdown');
+      const btn = document.getElementById('country-picker-btn');
+      const isOpen = dropdown.classList.contains('open');
+      if (isOpen) {
+        closeCountryDropdown();
+      } else {
+        dropdown.classList.add('open');
+        btn.classList.add('open');
+        btn.setAttribute('aria-expanded', 'true');
+        renderCountryList('');
+        const search = document.getElementById('country-search');
+        search.value = '';
+        setTimeout(() => search.focus(), 10);
+      }
+    }
+
+    function closeCountryDropdown() {
+      const dropdown = document.getElementById('country-dropdown');
+      const btn = document.getElementById('country-picker-btn');
+      if (dropdown) dropdown.classList.remove('open');
+      if (btn) {
+        btn.classList.remove('open');
+        btn.setAttribute('aria-expanded', 'false');
+      }
+    }
+
+    function filterCountries(val) {
+      renderCountryList(val);
+    }
+
+    document.addEventListener('click', (e) => {
+      const wrap = document.getElementById('country-picker-wrap');
+      if (wrap && !wrap.contains(e.target)) {
+        closeCountryDropdown();
+      }
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderCountryList('');
+    });
 
     function togglePassword(inputId, btn) {
       const input = document.getElementById(inputId);
@@ -627,11 +870,21 @@
 
     async function handleSignup(e) {
       e.preventDefault();
+      const personName = document.getElementById('signup-person-name').value.trim();
       const name = document.getElementById('signup-name').value.trim();
+      const rawPhone = document.getElementById('signup-phone').value.trim();
       const email = document.getElementById('signup-email').value.trim();
       const pass = document.getElementById('signup-password').value.trim();
       const errorMsg = document.getElementById('error-msg');
       const submitBtn = document.getElementById('btn-signup-submit');
+
+      const cleanDigits = rawPhone.replace(/[^\d]/g, '');
+      if (cleanDigits.length < 6) {
+        errorMsg.textContent = 'Please enter a valid mobile number.';
+        errorMsg.style.display = 'block';
+        return;
+      }
+      const fullPhone = `${selectedCountry.dial}${cleanDigits}`;
 
       errorMsg.style.display = 'none';
       submitBtn.disabled = true;
@@ -643,7 +896,12 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             action: 'signup',
+            personName,
+            companyName: name,
             name,
+            phone: fullPhone,
+            countryCode: selectedCountry.dial,
+            countryIso: selectedCountry.code,
             email,
             password: pass
           })

@@ -57,7 +57,12 @@ module.exports = async (req, res) => {
     }
 
     if (action === 'signup') {
-      const displayName = name || email.split('@')[0];
+      const personName = (body.personName || '').trim();
+      const companyName = (body.companyName || name || '').trim();
+      const phone = (body.phone || '').trim();
+      const countryCode = (body.countryCode || '').trim();
+      const countryIso = (body.countryIso || '').trim().toUpperCase();
+      const displayName = companyName || personName || email.split('@')[0];
 
       const createRes = await fetch(`${SUPABASE_URL}/auth/v1/admin/users`, {
         method: 'POST',
@@ -71,8 +76,12 @@ module.exports = async (req, res) => {
           password,
           email_confirm: true,
           user_metadata: {
-            full_name: displayName,
+            full_name: personName || displayName,
+            person_name: personName || displayName,
             company_name: displayName,
+            phone,
+            country_code: countryCode,
+            country_iso: countryIso,
             account_type: 'advertiser',
           },
         }),
