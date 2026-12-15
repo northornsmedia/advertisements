@@ -553,7 +553,7 @@
 
     .otp-box {
       display: none;
-      margin-top: 12px;
+      margin-top: 14px;
     }
 
     .otp-box.show {
@@ -563,27 +563,41 @@
     .otp-row {
       display: flex;
       align-items: center;
+      justify-content: space-between;
       gap: 10px;
-      margin-top: 4px;
+      margin-top: 8px;
     }
 
-    .otp-input {
+    .otp-digits {
+      display: flex;
+      align-items: center;
+      gap: 8px;
       flex: 1;
-      border: none;
-      border-bottom: 1.5px solid var(--line);
-      border-radius: 0;
-      padding: 8px 4px;
-      font-size: 15px;
-      font-weight: 600;
-      letter-spacing: 0.25em;
-      text-align: left;
-      font-family: var(--font-sans);
-      outline: none;
-      background: transparent;
-      color: var(--text);
     }
 
-    .otp-input:focus {
+    .otp-digit {
+      width: 34px;
+      height: 38px;
+      border: none;
+      border-bottom: 2px solid var(--line);
+      border-radius: 0;
+      background: transparent;
+      font-family: var(--font-sans);
+      font-size: 18px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      text-align: center;
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .otp-digit:focus {
+      border-bottom-color: #18181b;
+      transform: translateY(-1px);
+    }
+
+    .otp-digit.filled {
       border-bottom-color: #18181b;
     }
 
@@ -594,10 +608,11 @@
       font-family: var(--font-sans);
       font-size: 11.5px;
       font-weight: 600;
-      padding: 7px 14px;
+      padding: 8px 14px;
       border-radius: 9999px;
       cursor: pointer;
       white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .otp-meta {
@@ -756,9 +771,17 @@
             </div>
 
             <div class="otp-box" id="otp-box">
-              <div style="font-size: 11.5px; color: #52525b;">Enter the 6-digit code sent from <strong>advertisements@womensipalliance.com</strong></div>
+              <div style="font-size: 11.5px; color: #71717a;">Enter 6-digit code sent from <strong style="color:#18181b;">advertisements@womensipalliance.com</strong></div>
               <div class="otp-row">
-                <input type="text" id="signup-otp" class="otp-input" maxlength="6" inputmode="numeric" placeholder="000000">
+                <div class="otp-digits" id="otp-digits">
+                  <input type="text" class="otp-digit" maxlength="1" inputmode="numeric" autocomplete="one-time-code" aria-label="Digit 1">
+                  <input type="text" class="otp-digit" maxlength="1" inputmode="numeric" aria-label="Digit 2">
+                  <input type="text" class="otp-digit" maxlength="1" inputmode="numeric" aria-label="Digit 3">
+                  <input type="text" class="otp-digit" maxlength="1" inputmode="numeric" aria-label="Digit 4">
+                  <input type="text" class="otp-digit" maxlength="1" inputmode="numeric" aria-label="Digit 5">
+                  <input type="text" class="otp-digit" maxlength="1" inputmode="numeric" aria-label="Digit 6">
+                </div>
+                <input type="hidden" id="signup-otp" value="">
                 <button type="button" class="otp-confirm-btn" id="btn-confirm-otp" onclick="confirmEmailOtp()">Confirm</button>
               </div>
               <div class="otp-meta">
@@ -878,8 +901,59 @@
       }
     });
 
+    function resetOtpDigits() {
+      const inputs = document.querySelectorAll('#otp-digits .otp-digit');
+      inputs.forEach((inp) => {
+        inp.value = '';
+        inp.classList.remove('filled');
+      });
+      const hidden = document.getElementById('signup-otp');
+      if (hidden) hidden.value = '';
+    }
+
+    function syncOtpValue() {
+      const inputs = Array.from(document.querySelectorAll('#otp-digits .otp-digit'));
+      const code = inputs.map((i) => i.value.replace(/\D/g, '')).join('');
+      const hidden = document.getElementById('signup-otp');
+      if (hidden) hidden.value = code;
+      inputs.forEach((i) => i.classList.toggle('filled', i.value.length > 0));
+      return code;
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
       renderCountryList('');
+      const inputs = Array.from(document.querySelectorAll('#otp-digits .otp-digit'));
+      inputs.forEach((inp, idx) => {
+        inp.addEventListener('input', (e) => {
+          const digit = e.target.value.replace(/\D/g, '').slice(-1);
+          e.target.value = digit;
+          const code = syncOtpValue();
+          if (digit && idx < inputs.length - 1) {
+            inputs[idx + 1].focus();
+          } else if (code.length === 6) {
+            confirmEmailOtp();
+          }
+        });
+        inp.addEventListener('keydown', (e) => {
+          if (e.key === 'Backspace' && !inp.value && idx > 0) {
+            inputs[idx - 1].focus();
+            inputs[idx - 1].value = '';
+            syncOtpValue();
+          }
+        });
+        inp.addEventListener('paste', (e) => {
+          const pasted = (e.clipboardData || window.clipboardData).getData('text').replace(/\D/g, '').slice(0, 6);
+          if (!pasted) return;
+          e.preventDefault();
+          inputs.forEach((slot, i) => {
+            slot.value = pasted[i] || '';
+          });
+          const code = syncOtpValue();
+          const focusIdx = Math.min(pasted.length, inputs.length - 1);
+          inputs[focusIdx].focus();
+          if (code.length === 6) confirmEmailOtp();
+        });
+      });
     });
 
     function togglePassword(inputId, btn) {
@@ -1047,8 +1121,9 @@
         otpToken = data.otpToken;
         otpBox.classList.add('show');
         document.getElementById('otp-status-text').textContent = 'Code sent! Check your inbox.';
-        document.getElementById('signup-otp').value = '';
-        document.getElementById('signup-otp').focus();
+        resetOtpDigits();
+        const firstDigit = document.querySelector('#otp-digits .otp-digit');
+        if (firstDigit) firstDigit.focus();
       } catch (err) {
         errorMsg.textContent = err.message || 'Could not verify email right now.';
         errorMsg.style.display = 'block';
