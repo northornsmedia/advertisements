@@ -3,25 +3,25 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Advertiser Portal | WIPA ADS</title>
+  <title>Log in | WIPA Ads</title>
   <meta name="description" content="Sign in or create an account for WIPA ADS. Manage in-feed campaigns and ad credits.">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="assets/supabase-config.js?v=20260929_clean_v4"></script>
+  <script src="assets/supabase-config.js?v=20261215_aws_v1"></script>
   <style>
     :root {
-      --bg: #ffffff;
-      --surface: #f5f5f7;
-      --surface-hover: #ebebee;
+      --outer-bg: #e5e6e8;
       --card-bg: #ffffff;
-      --border: #e5e5ea;
-      --border-subtle: rgba(0, 0, 0, 0.08);
-      --text: #1d1d1f;
-      --text-secondary: #86868b;
-      --text-tertiary: #6e6e73;
-      --accent: #0071e3;
-      --accent-hover: #0077ed;
-      --font-apple: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", Helvetica, Arial, sans-serif;
-      --font-mono: "SF Mono", Menlo, Monaco, Consolas, monospace;
+      --media-bg: #eceef0;
+      --text: #18181b;
+      --text-muted: #71717a;
+      --text-subtle: #a1a1aa;
+      --line: #d4d4d8;
+      --line-focus: #18181b;
+      --btn-dark: #1c1d21;
+      --btn-dark-hover: #2c2e33;
+      --btn-light: #f4f4f5;
+      --btn-light-hover: #e4e4e7;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Inter", "SF Pro Display", "Segoe UI", Roboto, sans-serif;
     }
 
     *, *::before, *::after {
@@ -31,367 +31,490 @@
     }
 
     body {
-      background-color: var(--bg);
+      background-color: var(--outer-bg);
       color: var(--text);
-      font-family: var(--font-apple);
+      font-family: var(--font-sans);
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
-      line-height: 1.47059;
-      letter-spacing: -0.022em;
       min-height: 100vh;
       display: flex;
       flex-direction: column;
-    }
-
-    /* TOP APPLE NAV */
-    .top-nav {
-      position: sticky;
-      top: 0;
-      background: rgba(255, 255, 255, 0.85);
-      backdrop-filter: saturate(180%) blur(20px);
-      -webkit-backdrop-filter: saturate(180%) blur(20px);
-      border-bottom: 1px solid var(--border-subtle);
-      padding: 1rem 2.5rem;
-      display: flex;
-      justify-content: space-between;
       align-items: center;
-      z-index: 100;
+      justify-content: center;
+      padding: 24px 16px;
+      gap: 20px;
     }
 
-    .back-btn {
+    /* Top floating domain pill matching reference */
+    .top-pill {
       display: inline-flex;
       align-items: center;
-      gap: 0.4rem;
-      font-size: 0.85rem;
-      font-weight: 500;
-      color: var(--accent);
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      padding: 6px 14px 6px 8px;
+      border-radius: 9999px;
       text-decoration: none;
-      transition: opacity 0.2s ease;
+      color: var(--text);
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: 0 4px 16px -4px rgba(0, 0, 0, 0.06);
+      transition: transform 0.15s ease, background 0.15s ease;
     }
 
-    .back-btn:hover {
-      opacity: 0.8;
-      text-decoration: underline;
+    .top-pill:hover {
+      background: rgba(255, 255, 255, 0.95);
+      transform: translateY(-1px);
     }
 
-    .brand-stamp {
-      font-size: 0.85rem;
+    .top-pill-avatar {
+      width: 24px;
+      height: 24px;
+      border-radius: 9999px;
+      background: #1c1d21;
+      color: #ffffff;
+      display: grid;
+      place-items: center;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    /* Main split auth card */
+    .auth-shell {
+      width: 100%;
+      max-width: 960px;
+      background: var(--card-bg);
+      border-radius: 32px;
+      padding: 18px;
+      display: grid;
+      grid-template-columns: 1.04fr 0.96fr;
+      gap: 12px;
+      box-shadow: 0 24px 60px -16px rgba(0, 0, 0, 0.09);
+      min-height: 580px;
+    }
+
+    /* Left 3D illustration panel */
+    .visual-pane {
+      background: var(--media-bg);
+      border-radius: 22px;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .visual-pane img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    /* Right form panel */
+    .form-pane {
+      padding: 32px 46px 26px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .form-content {
+      margin: auto 0;
+      width: 100%;
+      max-width: 340px;
+      align-self: center;
+    }
+
+    /* Brand lockup */
+    .brand-mark {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      margin-bottom: 24px;
+      font-size: 14px;
       font-weight: 600;
       color: var(--text);
       letter-spacing: -0.01em;
     }
 
-    .nav-link {
-      font-size: 0.85rem;
-      font-weight: 500;
-      color: var(--text-secondary);
-      text-decoration: none;
-      transition: color 0.2s ease;
-    }
-
-    .nav-link:hover {
-      color: var(--text);
-    }
-
-    /* AUTH WRAPPER */
-    .auth-wrapper {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      padding: 3rem 1.5rem;
-      background: linear-gradient(180deg, #ffffff 0%, #fbfbfd 100%);
-    }
-
-    .auth-card {
-      width: 100%;
-      max-width: 440px;
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      border-radius: 24px;
-      padding: 2.75rem 2.25rem;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
-    }
-
-    .auth-header {
-      text-align: center;
-      margin-bottom: 1.75rem;
-    }
-
-    .badge-icon {
-      width: 48px;
-      height: 48px;
-      border-radius: 14px;
-      background: var(--surface);
-      border: 1px solid var(--border);
+    .brand-badge {
+      width: 20px;
+      height: 18px;
+      border-radius: 5px;
+      background: var(--btn-dark);
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      margin-bottom: 1rem;
+      gap: 3px;
     }
 
-    .auth-title {
-      font-size: 1.75rem;
+    .brand-badge span {
+      width: 2.5px;
+      height: 2.5px;
+      border-radius: 9999px;
+      background: #ffffff;
+    }
+
+    /* Headings */
+    .auth-heading {
+      text-align: center;
+      font-size: 30px;
       font-weight: 700;
       letter-spacing: -0.03em;
-      color: var(--text);
-      margin-bottom: 0.4rem;
+      line-height: 1.15;
+      color: #111827;
+      margin-bottom: 8px;
     }
 
-    .auth-subtitle {
-      font-size: 0.95rem;
-      color: var(--text-secondary);
-      font-weight: 400;
-    }
-
-    /* SEGMENTED CONTROL / TABS */
-    .tab-segment {
-      display: flex;
-      background: var(--surface);
-      border-radius: 12px;
-      padding: 0.25rem;
-      margin-bottom: 1.75rem;
-      border: 1px solid var(--border-subtle);
-    }
-
-    .tab-btn {
-      flex: 1;
+    .auth-subheading {
       text-align: center;
-      padding: 0.6rem;
-      border: none;
-      background: transparent;
-      border-radius: 10px;
-      font-family: var(--font-apple);
-      font-size: 0.85rem;
-      font-weight: 500;
-      color: var(--text-secondary);
-      cursor: pointer;
-      transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+      font-size: 12.5px;
+      color: var(--text-subtle);
+      margin-bottom: 32px;
     }
 
-    .tab-btn.active {
-      background: #ffffff;
-      color: var(--text);
-      font-weight: 600;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-    }
-
-    /* FORM STYLES */
-    .form-group {
-      margin-bottom: 1.25rem;
-      text-align: left;
-    }
-
-    .form-label {
-      display: block;
-      font-size: 0.82rem;
-      font-weight: 600;
-      color: var(--text);
-      margin-bottom: 0.4rem;
-    }
-
-    .form-input {
-      width: 100%;
-      background: #ffffff;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 0.8rem 1rem;
-      font-family: var(--font-apple);
-      font-size: 0.95rem;
-      color: var(--text);
-      outline: none;
-      transition: border-color 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    .form-input:focus {
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(0, 113, 227, 0.15);
-    }
-
-    .form-input::placeholder {
-      color: #c7c7cc;
-    }
-
-    .form-submit-btn {
-      width: 100%;
-      background: var(--text);
-      color: #ffffff;
-      border: none;
-      border-radius: 980px;
-      padding: 0.9rem;
-      font-family: var(--font-apple);
-      font-size: 0.92rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s ease;
-      margin-top: 0.5rem;
-    }
-
-    .form-submit-btn:hover {
-      background: #333336;
-      transform: translateY(-1px);
-    }
-
-    /* ERROR NOTIFICATION */
+    /* Error message */
     .error-msg {
       display: none;
       background: #fef2f2;
       border: 1px solid #fecaca;
-      color: #dc2626;
+      color: #b91c1c;
+      font-size: 12.5px;
+      padding: 10px 12px;
       border-radius: 10px;
-      padding: 0.65rem 0.9rem;
-      font-size: 0.82rem;
-      margin-bottom: 1.25rem;
+      margin-bottom: 18px;
       text-align: center;
     }
 
-    /* FOOTER */
-    footer {
-      border-top: 1px solid var(--border-subtle);
-      padding: 2rem 2.5rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.82rem;
-      color: var(--text-secondary);
-      background: var(--bg);
+    /* Minimal underline fields matching reference */
+    .field-group {
+      margin-bottom: 20px;
     }
 
-    footer a {
-      color: var(--text);
-      text-decoration: none;
+    .field-label {
+      display: block;
+      font-size: 11.5px;
       font-weight: 500;
+      color: var(--text-subtle);
+      margin-bottom: 4px;
     }
 
-    footer a:hover {
+    .field-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .field-input {
+      width: 100%;
+      border: none;
+      border-bottom: 1.5px solid var(--line);
+      background: transparent;
+      padding: 8px 28px 9px 0;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text);
+      font-family: var(--font-sans);
+      outline: none;
+      border-radius: 0;
+      transition: border-color 0.2s ease;
+    }
+
+    .field-input::placeholder {
+      color: #c4c4c9;
+      font-weight: 400;
+    }
+
+    .field-input:focus {
+      border-bottom-color: var(--line-focus);
+    }
+
+    .eye-toggle {
+      position: absolute;
+      right: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      padding: 4px;
+      cursor: pointer;
+      color: #71717a;
+      display: grid;
+      place-items: center;
+    }
+
+    .eye-toggle:hover {
+      color: #18181b;
+    }
+
+    /* Remember me / Forgot password row */
+    .meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: -4px 0 26px;
+      font-size: 12px;
+    }
+
+    .remember-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--text-muted);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .remember-label input {
+      width: 14px;
+      height: 14px;
+      accent-color: var(--btn-dark);
+      cursor: pointer;
+      border-radius: 3px;
+    }
+
+    .forgot-link {
+      color: var(--text-subtle);
+      text-decoration: none;
+      transition: color 0.15s ease;
+    }
+
+    .forgot-link:hover {
+      color: var(--text);
+    }
+
+    /* Pill buttons */
+    .btn-pill {
+      width: 100%;
+      height: 46px;
+      border-radius: 9999px;
+      border: none;
+      font-family: var(--font-sans);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.18s ease, transform 0.1s ease;
+    }
+
+    .btn-pill:active {
+      transform: scale(0.99);
+    }
+
+    .btn-pill:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--btn-dark);
+      color: #ffffff;
+      margin-bottom: 12px;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--btn-dark-hover);
+    }
+
+    .btn-secondary {
+      background: var(--btn-light);
+      color: var(--text);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--btn-light-hover);
+    }
+
+    /* Bottom switch prompt */
+    .switch-footer {
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-subtle);
+      padding-top: 20px;
+    }
+
+    .switch-footer button {
+      background: none;
+      border: none;
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text);
+      cursor: pointer;
+      margin-left: 4px;
+    }
+
+    .switch-footer button:hover {
       text-decoration: underline;
     }
 
-    @media (max-width: 600px) {
-      .top-nav {
-        padding: 1rem 1.25rem;
+    @media (max-width: 840px) {
+      .auth-shell {
+        grid-template-columns: 1fr;
+        max-width: 440px;
+        min-height: auto;
+        padding: 14px;
+        border-radius: 26px;
       }
-      .auth-card {
-        padding: 2rem 1.5rem;
+
+      .visual-pane {
+        height: 210px;
+        border-radius: 18px;
+      }
+
+      .form-pane {
+        padding: 24px 18px 14px;
+      }
+
+      .auth-heading {
+        font-size: 26px;
       }
     }
   </style>
 </head>
 <body>
 
-  <!-- Top Apple Nav -->
-  <header class="top-nav">
-    <a href="index.html" class="back-btn">
-      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-        <line x1="19" y1="12" x2="5" y2="12"></line>
-        <polyline points="12 19 5 12 12 5"></polyline>
-      </svg>
-      <span>Back to WIPA ADS</span>
-    </a>
+  <a href="index.html" class="top-pill">
+    <span class="top-pill-avatar">W</span>
+    <span>advertisements.womensipalliance.com</span>
+  </a>
 
-    <div class="brand-stamp">
-      WIPA ADS // PORTAL
+  <main class="auth-shell" id="auth-card">
+    <!-- Left 3D Illustration Pane -->
+    <div class="visual-pane">
+      <img src="assets/login-hero-3d.jpg" alt="WIPA Ads 3D studio illustration" />
     </div>
 
-    <a href="how-it-works.html" class="nav-link">
-      How It Works
-    </a>
-  </header>
-
-  <div class="auth-wrapper">
-
-    <!-- Auth Card (Sign In / Sign Up) -->
-    <div class="auth-card" id="auth-card">
-      
-      <div class="auth-header">
-        <div class="badge-icon">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1d1d1f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-          </svg>
+    <!-- Right Form Pane -->
+    <div class="form-pane">
+      <div class="form-content">
+        <div class="brand-mark">
+          <span class="brand-badge" aria-hidden="true"><span></span><span></span></span>
+          <span>WIPA Ads</span>
         </div>
-        <h1 class="auth-title" id="auth-title">Sign in to WIPA Ads</h1>
-        <p class="auth-subtitle" id="auth-subtitle">Manage in-feed campaigns and ad credits</p>
+
+        <h1 class="auth-heading" id="auth-title">Welcome Back!</h1>
+        <p class="auth-subheading" id="auth-subtitle">Enter Your Details Below</p>
+
+        <div class="error-msg" id="error-msg"></div>
+
+        <!-- SIGN IN FORM -->
+        <form id="login-form" onsubmit="handleLogin(event)">
+          <div class="field-group">
+            <label class="field-label" for="login-username">Email</label>
+            <div class="field-wrap">
+              <input type="text" id="login-username" class="field-input" placeholder="counsel@lawfirm.com" required autocomplete="email">
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="login-password">Password</label>
+            <div class="field-wrap">
+              <input type="password" id="login-password" class="field-input" placeholder="Enter password" required autocomplete="current-password">
+              <button type="button" class="eye-toggle" aria-label="Toggle password visibility" onclick="togglePassword('login-password', this)">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="meta-row">
+            <label class="remember-label">
+              <input type="checkbox" checked> Remember me
+            </label>
+            <a href="#" class="forgot-link" onclick="alert('Please reset password via main platform portal platform.womensipalliance.com'); return false;">Forgot password?</a>
+          </div>
+
+          <button type="submit" class="btn-pill btn-primary" id="btn-login-submit">
+            Log in
+          </button>
+
+          <button type="button" class="btn-pill btn-secondary" onclick="loginPartnerDemo()">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 2L15 8.5L22 9.3L17 14L18.5 21L12 17.5L5.5 21L7 14L2 9.3L9 8.5L12 2Z"></path>
+            </svg>
+            Demo Partner Access
+          </button>
+        </form>
+
+        <!-- SIGN UP FORM -->
+        <form id="signup-form" style="display: none;" onsubmit="handleSignup(event)">
+          <div class="field-group">
+            <label class="field-label" for="signup-name">Full Name / Law Firm</label>
+            <div class="field-wrap">
+              <input type="text" id="signup-name" class="field-input" placeholder="Sterling & Partners IP" required>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label class="field-label" for="signup-email">Email</label>
+            <div class="field-wrap">
+              <input type="email" id="signup-email" class="field-input" placeholder="counsel@firm.com" required autocomplete="email">
+            </div>
+          </div>
+
+          <div class="field-group" style="margin-bottom: 26px;">
+            <label class="field-label" for="signup-password">Password</label>
+            <div class="field-wrap">
+              <input type="password" id="signup-password" class="field-input" placeholder="At least 6 characters" required autocomplete="new-password">
+              <button type="button" class="eye-toggle" aria-label="Toggle password visibility" onclick="togglePassword('signup-password', this)">
+                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-pill btn-primary" id="btn-signup-submit">
+            Create Account
+          </button>
+        </form>
       </div>
 
-      <!-- Segmented Tab Switcher -->
-      <div class="tab-segment">
-        <button type="button" class="tab-btn active" id="tab-login" onclick="switchTab('login')">Sign In</button>
-        <button type="button" class="tab-btn" id="tab-signup" onclick="switchTab('signup')">Create Account</button>
+      <div class="switch-footer" id="switch-footer">
+        <span id="switch-prompt">Don't have an account?</span>
+        <button type="button" id="switch-action" onclick="toggleAuthMode()">Sign Up</button>
       </div>
-
-      <!-- Error Message -->
-      <div class="error-msg" id="error-msg"></div>
-
-      <!-- SIGN IN FORM -->
-      <form id="login-form" onsubmit="handleLogin(event)">
-        <div class="form-group">
-          <label class="form-label" for="login-username">Work Email or Username</label>
-          <input type="text" id="login-username" class="form-input" placeholder="e.g. counsel@lawfirm.com" required>
-        </div>
-
-        <div class="form-group">
-          <label class="form-label" for="login-password">Password</label>
-          <input type="password" id="login-password" class="form-input" placeholder="Enter your password" required>
-        </div>
-
-        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem; font-size: 0.8rem;">
-          <label style="display: flex; align-items: center; gap: 0.4rem; color: var(--text-secondary); cursor: pointer;">
-            <input type="checkbox" checked style="accent-color: var(--accent);"> Remember me
-          </label>
-          <a href="#" style="color: var(--accent); text-decoration: none;" onclick="alert('Please reset password via main platform portal platform.womensipalliance.com'); return false;">Forgot password?</a>
-        </div>
-
-        <button type="submit" class="form-submit-btn" id="btn-login-submit">
-          Sign In &rarr;
-        </button>
-      </form>
-
-      <!-- SIGN UP FORM (Initially Hidden) -->
-      <form id="signup-form" style="display: none;" onsubmit="handleSignup(event)">
-        <div class="form-group">
-          <label class="form-label" for="signup-name">Full Name / Law Firm</label>
-          <input type="text" id="signup-name" class="form-input" placeholder="e.g. Sterling & Partners IP" required>
-        </div>
-
-        <div class="form-group">
-          <label class="form-label" for="signup-email">Work Email</label>
-          <input type="email" id="signup-email" class="form-input" placeholder="counsel@firm.com" required>
-        </div>
-
-        <div class="form-group">
-          <label class="form-label" for="signup-password">Create Password</label>
-          <input type="password" id="signup-password" class="form-input" placeholder="At least 6 characters" required>
-        </div>
-
-        <button type="submit" class="form-submit-btn" id="btn-signup-submit">
-          Create Account &rarr;
-        </button>
-      </form>
-
     </div>
-
-  </div>
-
-  <footer>
-    <div>
-      &copy; 2026 WIPA ADS &bull; Women's IP Alliance
-    </div>
-    <div>
-      Platform developed in London &bull; <a href="index.html">Home</a>
-    </div>
-  </footer>
+  </main>
 
   <script>
-    // Tab Switching
+    let currentMode = 'login';
+
+    function togglePassword(inputId, btn) {
+      const input = document.getElementById(inputId);
+      if (!input) return;
+      const isPassword = input.type === 'password';
+      input.type = isPassword ? 'text' : 'password';
+      btn.style.color = isPassword ? '#18181b' : '#71717a';
+    }
+
+    function toggleAuthMode() {
+      switchTab(currentMode === 'login' ? 'signup' : 'login');
+    }
+
     function switchTab(tab) {
+      currentMode = tab;
       const loginForm = document.getElementById('login-form');
       const signupForm = document.getElementById('signup-form');
-      const tabLogin = document.getElementById('tab-login');
-      const tabSignup = document.getElementById('tab-signup');
       const authTitle = document.getElementById('auth-title');
       const authSubtitle = document.getElementById('auth-subtitle');
+      const switchPrompt = document.getElementById('switch-prompt');
+      const switchAction = document.getElementById('switch-action');
       const errorMsg = document.getElementById('error-msg');
 
       errorMsg.style.display = 'none';
@@ -399,21 +522,26 @@
       if (tab === 'login') {
         loginForm.style.display = 'block';
         signupForm.style.display = 'none';
-        tabLogin.classList.add('active');
-        tabSignup.classList.remove('active');
-        authTitle.textContent = 'Sign in to WIPA Ads';
-        authSubtitle.textContent = 'Manage in-feed campaigns and ad credits';
+        authTitle.textContent = 'Welcome Back!';
+        authSubtitle.textContent = 'Enter Your Details Below';
+        switchPrompt.textContent = "Don't have an account?";
+        switchAction.textContent = 'Sign Up';
       } else {
         loginForm.style.display = 'none';
         signupForm.style.display = 'block';
-        tabLogin.classList.remove('active');
-        tabSignup.classList.add('active');
-        authTitle.textContent = 'Create Advertiser Account';
+        authTitle.textContent = 'Create Account';
         authSubtitle.textContent = 'Start reaching verified IP professionals';
+        switchPrompt.textContent = 'Already have an account?';
+        switchAction.textContent = 'Log in';
       }
     }
 
-    // Unified Handle Login: supports both 1/1 (Global Tech) and real Supabase Auth
+    function loginPartnerDemo() {
+      sessionStorage.setItem('wipa_auth_name', 'Global Tech');
+      sessionStorage.setItem('wipa_auth_mode', 'partner');
+      window.location.href = 'dashboard.html';
+    }
+
     async function handleLogin(e) {
       e.preventDefault();
       const user = document.getElementById('login-username').value.trim();
@@ -423,17 +551,14 @@
 
       errorMsg.style.display = 'none';
 
-      // 1. Check partner access (credentials 1 / 1)
+      // 1. Partner access (credentials 1 / 1)
       if (user === '1' && pass === '1') {
-        sessionStorage.setItem('wipa_auth_name', 'Global Tech');
-        sessionStorage.setItem('wipa_auth_mode', 'partner');
-        window.location.href = 'dashboard.html';
+        loginPartnerDemo();
         return;
       }
 
-      // 2. Try Supabase Auth verification
       submitBtn.disabled = true;
-      submitBtn.textContent = 'Signing in...';
+      submitBtn.textContent = 'Logging in...';
 
       try {
         // 2. Authenticate against AWS Auth (/api/auth)
@@ -505,7 +630,7 @@
         errorMsg.style.display = 'block';
       } finally {
         submitBtn.disabled = false;
-        submitBtn.textContent = 'Sign In →';
+        submitBtn.textContent = 'Log in';
       }
     }
 
@@ -519,7 +644,6 @@
       }
     }
 
-    // Handle Signup
     async function handleSignup(e) {
       e.preventDefault();
       const name = document.getElementById('signup-name').value.trim();
@@ -562,7 +686,7 @@
         errorMsg.style.display = 'block';
       } finally {
         submitBtn.disabled = false;
-        submitBtn.textContent = 'Create Account →';
+        submitBtn.textContent = 'Create Account';
       }
     }
   </script>
