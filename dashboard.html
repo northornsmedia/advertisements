@@ -867,8 +867,8 @@
 
         <a href="buy-credits.html" class="asset-card lavender">
             <div>
-              <div class="asset-val" id="stat-credits">0</div>
-              <div class="asset-sub" id="stat-credits-sub">Available Credits</div>
+              <div class="asset-val" id="stat-credits">$0.00</div>
+              <div class="asset-sub" id="stat-credits-sub">Account Balance</div>
             </div>
             <div class="asset-foot">
               <div class="asset-icon-box">
@@ -879,7 +879,7 @@
                   <path d="M8 12h8"></path>
                 </svg>
               </div>
-              <span class="asset-delta" id="stat-credits-status">Top up</span>
+              <span class="asset-delta" id="stat-credits-status">+ Add Funds</span>
             </div>
           </a>
 
@@ -1027,9 +1027,9 @@
       document.getElementById('stat-campaign-count').textContent = String(list.length);
 
       const credits = Number(localStorage.getItem(`wipa_credits_${auth.name}`) || 0);
-      document.getElementById('stat-credits').textContent = credits;
-      document.getElementById('stat-credits-sub').textContent = credits > 0 ? `${credits} Credits available` : '0 Credits available';
-      document.getElementById('stat-credits-status').textContent = credits > 0 ? 'Active' : '+ Top up';
+      document.getElementById('stat-credits').textContent = '$' + credits.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      document.getElementById('stat-credits-sub').textContent = 'Account Balance';
+      document.getElementById('stat-credits-status').textContent = '+ Add Funds';
     }
 
     async function loadVerificationStatus() {
@@ -1043,6 +1043,11 @@
         });
         const data = await res.json().catch(() => ({}));
         if (res.ok && data.profile) {
+          if (data.profile.balance !== undefined) {
+            const bal = Number(data.profile.balance || 0);
+            localStorage.setItem(`wipa_credits_${auth.name}`, String(bal));
+            document.getElementById('stat-credits').textContent = '$' + bal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+          }
           const titleEl = document.getElementById('verify-strip-title');
           const subEl = document.getElementById('verify-strip-sub');
           const btnEl = document.getElementById('verify-strip-btn');

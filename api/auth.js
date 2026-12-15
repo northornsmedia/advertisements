@@ -74,7 +74,7 @@ function verifyPassword(password, storedHash) {
 
 async function findAdvertiserByEmail(email) {
   const res = await fetch(
-    `${SUPABASE_URL}/rest/v1/advertiser_accounts?email=eq.${encodeURIComponent(email)}&select=id,email,person_name,company_name,position,phone,country_code,country_iso,password_hash,account_verified,verification_status,verification_country,website_url,registration_number,verification_doc_url,verification_doc_name,verification_submitted_at,created_at`,
+    `${SUPABASE_URL}/rest/v1/advertiser_accounts?email=eq.${encodeURIComponent(email)}&select=id,email,person_name,company_name,position,phone,country_code,country_iso,password_hash,credits,account_verified,verification_status,verification_country,website_url,registration_number,verification_doc_url,verification_doc_name,verification_submitted_at,created_at`,
     {
       headers: {
         apikey: SUPABASE_SERVICE_KEY,
@@ -351,6 +351,7 @@ module.exports = async (req, res) => {
           countryIso: account.country_iso || '',
           accountVerified: Boolean(account.account_verified),
           verificationStatus: account.verification_status || 'unverified',
+          balance: Number(account.credits || 0),
           verificationCountry: account.verification_country || '',
           websiteUrl: account.website_url || '',
           registrationNumber: account.registration_number || '',
@@ -445,6 +446,47 @@ module.exports = async (req, res) => {
         success: true,
         verificationStatus: updated[0].verification_status || 'pending',
         accountVerified: Boolean(updated[0].account_verified),
+      });
+    }
+
+    // 9. Add USD funds to advertiser account balance
+    if (action === 'add-funds') {
+      const amountUsd = Number(body.amountUsd || 0);
+      if (!Number.isFinite(amountUsd) || amountUsd < 10 || amountUsd > 100000) {
+        return sendJson(res, 400, { error: 'Please enter an amount between $10 and $100,000.' });
+      }
+
+      const account = await findAdvertiserByEmail(email);
+      if (!account) {
+        return sendJson(res, 404, { error: 'Advertiser account not found.' });
+      }
+
+      const nextBalance = Math.round((Number(account.credits || 0) + amountUsd) * 100) / 100;
+      const patchRes = await fetch(
+        `${SUPABASE_URL}/rest/v1/advertiser_accounts?email=eq.${encodeURIComponent(email)}`,
+        {
+          method: 'PATCH',
+          headers: {
+            apikey: SUPABASE_SERVICE_KEY,
+            Authorization: `Bearer ${SUPABASE_SERVICE_KEY}`,
+            'Content-Type': 'application/json',
+            Prefer: 'return=representation',
+          },
+          body: JSON.stringify({
+            credits: Math.round(nextBalance),
+            updated_at: new Date().toISOString(),
+          }),
+        }
+      );
+
+      const updated = await patchRes.json().catch(() => []);
+      if (!patchRes.ok || !Array.isArray(updated) || updated.length === 0) {
+        return sendJson(res, patchRes.status || 500, { error: 'Could not add funds.' });
+      }
+
+      return sendJson(res, 200, {
+        success: true,
+        balance: Number(updated[0].credits || nextBalance),
       });
     }
 
