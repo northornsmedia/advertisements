@@ -7,5 +7,8 @@
     "start": "node server.js",
     "dev": "node server.js",
     "build": "echo 'Build successful'"
+  },
+  "dependencies": {
+    "nodemailer": "^10.6.7"
   }
 }
