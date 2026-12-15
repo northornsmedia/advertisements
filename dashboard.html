@@ -773,8 +773,6 @@
         </button>
 
         <div class="profile-menu" id="profile-menu">
-          <a href="buy-credits.html" class="profile-menu-item">Buy Ad Credits</a>
-          <a href="edit-ad.html?new=1" class="profile-menu-item">Create New Ad</a>
           <button type="button" class="profile-menu-item" style="color: #dc2626;" onclick="signOutUser()">Sign Out</button>
         </div>
       </div>
@@ -890,41 +888,6 @@
         </div>
       </div>
     </section>
-
-    <!-- Bottom Section: Campaigns Table + Dark Promo Card -->
-    <section class="bottom-grid">
-      <div>
-        <div class="section-head">
-          <h2 class="section-title">Your In-Feed Campaigns</h2>
-          <div class="filter-pills">
-            <button type="button" class="filter-pill active" onclick="setCampaignFilter('all', this)">All</button>
-            <button type="button" class="filter-pill" onclick="setCampaignFilter('active', this)">Active</button>
-            <a href="edit-ad.html?new=1" class="filter-pill" style="background: #1c1d21; color: #ffffff;">+ New Ad</a>
-          </div>
-        </div>
-
-        <div id="campaigns-container"></div>
-      </div>
-
-      <aside class="promo-card">
-        <div>
-          <div class="promo-title">
-            Launch <span class="promo-chip">native</span> ads across WIPA Feed!
-          </div>
-          <p class="promo-desc">
-            Deliver your banner natively after every 4th feed card to verified IP counsel &amp; law firms.
-          </p>
-        </div>
-
-        <a href="edit-ad.html?new=1" class="promo-cta">+ Create New Ad</a>
-
-        <svg class="promo-wireframe" viewBox="0 0 120 120" fill="none">
-          <rect x="35" y="25" width="75" height="75" rx="12" stroke="#ffffff" stroke-width="1.2" transform="rotate(-12 35 25)"/>
-          <rect x="45" y="38" width="75" height="75" rx="12" stroke="#ffffff" stroke-width="1.2" transform="rotate(-6 45 38)"/>
-          <rect x="55" y="50" width="75" height="75" rx="12" stroke="#ffffff" stroke-width="1.2"/>
-        </svg>
-      </aside>
-    </section>
   </main>
 
   <script>
@@ -999,103 +962,14 @@
     async function loadCampaigns() {
       try {
         currentCampaigns = await fetchCampaigns();
-        renderCampaigns(currentCampaigns);
         updateAggregateKPIs(currentCampaigns);
       } catch (err) {
         console.error('Error loading campaigns:', err);
-        renderCampaigns([]);
+        updateAggregateKPIs([]);
       }
     }
 
-    function renderCampaigns(campaigns) {
-      const container = document.getElementById('campaigns-container');
-      let list = Array.isArray(campaigns) ? campaigns.slice() : [];
-
-      if (currentFilter === 'active') {
-        list = list.filter(c => c.is_active && c.badge_text !== 'Pending Review');
-      }
-      if (currentSearch) {
-        list = list.filter(c =>
-          (c.headline || c.title || '').toLowerCase().includes(currentSearch) ||
-          (c.target_url || '').toLowerCase().includes(currentSearch)
-        );
-      }
-
-      if (list.length === 0) {
-        container.innerHTML = `
-          <div class="empty-state">
-            <h3>No In-Feed Campaigns Yet</h3>
-            <p>Welcome, <strong>${auth.name}</strong>. Launch your first native campaign to start reaching verified IP professionals.</p>
-            <a href="edit-ad.html?new=1" class="btn-dark-pill">+ Create First In-Feed Campaign</a>
-          </div>
-        `;
-        return;
-      }
-
-      const rowsHtml = list.map((camp) => {
-        const id = camp.id;
-        const impressions = Number(camp.impressions_count || 0);
-        const clicks = Number(camp.clicks_count || 0);
-        const ctr = impressions > 0 ? ((clicks / impressions) * 100).toFixed(2) + '%' : '0.00%';
-
-        const isPending = camp.badge_text === 'Pending Review' || (camp.target_audience && camp.target_audience.includes('pending_review'));
-        let statusClass = 'active';
-        let statusLabel = 'Active';
-        if (isPending) {
-          statusClass = 'pending';
-          statusLabel = 'Pending';
-        } else if (!camp.is_active) {
-          statusClass = 'paused';
-          statusLabel = 'Paused';
-        }
-
-        const image = camp.banner_image_url || 'assets/patent_ad_creative.jpg';
-        const title = camp.headline || camp.title || 'In-Feed Ad Placement';
-        const targetUrl = camp.target_url || 'https://womensipalliance.com';
-
-        return `
-          <tr id="camp-card-${id}">
-            <td>
-              <div class="camp-cell-brand">
-                <img id="img-${id}" class="camp-thumb" src="${image}" alt="${title}" onerror="this.src='assets/patent_ad_creative.jpg'">
-                <div style="min-width: 0;">
-                  <div class="camp-name">${title}</div>
-                  <div class="camp-url">${targetUrl}</div>
-                </div>
-              </div>
-            </td>
-            <td style="font-weight: 600; font-variant-numeric: tabular-nums;" id="imp-${id}">${impressions.toLocaleString()}</td>
-            <td style="font-weight: 600; color: #059669; font-variant-numeric: tabular-nums;" id="ctr-${id}">${ctr} <span style="color: #a1a1aa; font-weight: 500;" id="clk-${id}">(${clicks})</span></td>
-            <td><span class="status-text ${statusClass}">${statusLabel}</span></td>
-            <td>
-              <div class="row-actions">
-                <a href="analytics.html?id=${id}" class="row-action-btn" title="Analytics">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 20V10"></path><path d="M12 20V4"></path><path d="M6 20v-6"></path></svg>
-                </a>
-                <a href="edit-ad.html?id=${id}" class="row-action-btn" title="Edit Ad">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
-                </a>
-              </div>
-            </td>
-          </tr>
-        `;
-      }).join('');
-
-      container.innerHTML = `
-        <table class="campaigns-table">
-          <thead>
-            <tr>
-              <th>Campaign</th>
-              <th>Impressions</th>
-              <th>CTR</th>
-              <th>Status</th>
-              <th style="text-align: right;">Actions</th>
-            </tr>
-          </thead>
-          <tbody>${rowsHtml}</tbody>
-        </table>
-      `;
-    }
+    function renderCampaigns() {}
 
     function updateAggregateKPIs(campaigns) {
       let totalImp = 0;
