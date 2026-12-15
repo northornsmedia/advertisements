@@ -441,13 +441,6 @@
           <button type="submit" class="btn-pill btn-primary" id="btn-login-submit">
             Log in
           </button>
-
-          <button type="button" class="btn-pill btn-secondary" onclick="loginPartnerDemo()">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M12 2L15 8.5L22 9.3L17 14L18.5 21L12 17.5L5.5 21L7 14L2 9.3L9 8.5L12 2Z"></path>
-            </svg>
-            Demo Partner Access
-          </button>
         </form>
 
         <!-- SIGN UP FORM -->
@@ -536,12 +529,6 @@
       }
     }
 
-    function loginPartnerDemo() {
-      sessionStorage.setItem('wipa_auth_name', 'Global Tech');
-      sessionStorage.setItem('wipa_auth_mode', 'partner');
-      window.location.href = 'dashboard.html';
-    }
-
     async function handleLogin(e) {
       e.preventDefault();
       const user = document.getElementById('login-username').value.trim();
@@ -550,12 +537,6 @@
       const submitBtn = document.getElementById('btn-login-submit');
 
       errorMsg.style.display = 'none';
-
-      // 1. Partner access (credentials 1 / 1)
-      if (user === '1' && pass === '1') {
-        loginPartnerDemo();
-        return;
-      }
 
       submitBtn.disabled = true;
       submitBtn.textContent = 'Logging in...';
