@@ -35,6 +35,7 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
+      background: radial-gradient(900px 420px at 50% 8%, rgba(239, 90, 60, 0.055) 0%, rgba(255, 255, 255, 0) 70%), #ffffff;
     }
 
     .top-nav {
@@ -72,8 +73,8 @@
     /* Hero section */
     .hero-center {
       text-align: center;
-      padding: 8px 20px 18px;
-      max-width: 720px;
+      padding: 6px 20px 14px;
+      max-width: 780px;
       margin: 0 auto;
       flex-shrink: 0;
     }
@@ -81,14 +82,15 @@
     .kicker-pill {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      gap: 7px;
       background: #f4f4f5;
-      color: #52525b;
+      color: #3f3f46;
       font-size: 11.5px;
       font-weight: 600;
-      padding: 5px 12px;
+      padding: 6px 14px;
       border-radius: 9999px;
-      margin-bottom: 14px;
+      margin-bottom: 16px;
+      letter-spacing: -0.01em;
     }
 
     .kicker-dot {
@@ -97,72 +99,98 @@
     }
 
     .hero-title {
-      font-size: clamp(2.3rem, 4.6vw, 3.6rem);
-      font-weight: 600;
-      letter-spacing: -0.04em;
-      line-height: 1.06;
+      font-size: clamp(2.6rem, 5.2vw, 4.1rem);
+      font-weight: 700;
+      letter-spacing: -0.045em;
+      line-height: 1.03;
       color: var(--text);
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
 
     .hero-title .highlight {
-      color: var(--accent-coral);
+      background: linear-gradient(135deg, #ff6347 0%, #ef4444 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
     }
 
     .hero-sub {
-      font-size: 14.5px;
+      font-size: 15px;
       color: var(--text-muted);
-      line-height: 1.5;
-      max-width: 480px;
-      margin: 0 auto 20px;
+      line-height: 1.55;
+      max-width: 500px;
+      margin: 0 auto 22px;
     }
 
     .claim-cta {
       display: inline-flex;
       align-items: center;
-      gap: 10px;
+      gap: 11px;
       background: #141416;
       color: #ffffff;
-      padding: 6px 20px 6px 6px;
-      border-radius: 12px;
-      font-size: 13.5px;
+      padding: 6px 22px 6px 6px;
+      border-radius: 14px;
+      font-size: 14px;
       font-weight: 600;
       text-decoration: none;
-      transition: transform 0.15s ease, background 0.15s ease;
+      box-shadow: 0 14px 30px -10px rgba(20, 20, 22, 0.42);
+      transition: transform 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
     }
 
     .claim-cta:hover {
-      background: #27272a;
-      transform: translateY(-1px);
+      background: #222226;
+      transform: translateY(-2px);
+      box-shadow: 0 18px 36px -10px rgba(20, 20, 22, 0.5);
+    }
+
+    .claim-cta:hover .claim-cta-icon svg {
+      transform: translateX(2px);
     }
 
     .claim-cta-icon {
-      width: 30px;
-      height: 30px;
-      border-radius: 8px;
-      background: var(--accent-coral);
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #ff6347 0%, #ef4444 100%);
       color: #ffffff;
       display: grid;
       place-items: center;
     }
 
-    /* Infinite continuous horizontal marquee */
+    .claim-cta-icon svg {
+      transition: transform 0.18s ease;
+    }
+
+    .hero-split-note {
+      margin-top: 12px;
+      font-size: 12px;
+      font-weight: 500;
+      color: #71717a;
+    }
+
+    .hero-split-note strong {
+      color: #111111;
+    }
+
+    /* Infinite continuous horizontal marquee with soft edge fade */
     .showcase-viewport {
       width: 100%;
       overflow: hidden;
-      padding: 6px 0 16px;
+      padding: 10px 0 14px;
       flex: 1;
       display: flex;
       align-items: center;
       max-height: 360px;
+      -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 7%, #000 93%, transparent 100%);
+      mask-image: linear-gradient(to right, transparent 0%, #000 7%, #000 93%, transparent 100%);
     }
 
     .showcase-track {
       display: flex;
       align-items: stretch;
-      gap: 16px;
+      gap: 18px;
       width: max-content;
-      animation: marqueeScroll 34s linear infinite;
+      animation: marqueeScroll 36s linear infinite;
       will-change: transform;
     }
 
@@ -180,12 +208,18 @@
     }
 
     .creative-card {
-      flex: 0 0 220px;
-      height: 300px;
-      border-radius: 20px;
+      flex: 0 0 228px;
+      height: 308px;
+      border-radius: 22px;
       overflow: hidden;
       position: relative;
       background: #f4f4f5;
+      box-shadow: 0 18px 38px -18px rgba(0, 0, 0, 0.22);
+      transition: transform 0.25s ease;
+    }
+
+    .creative-card:hover {
+      transform: translateY(-4px) scale(1.02);
     }
 
     .creative-card img {
@@ -451,6 +485,10 @@
       </span>
       <span>Claim $500 Now</span>
     </a>
+
+    <div class="hero-split-note">
+      <strong>$250</strong> on verification &nbsp;+&nbsp; <strong>$250</strong> on your first $100+ deposit*
+    </div>
   </section>
 
   <section class="showcase-viewport" aria-label="Ad Format Showcase">
